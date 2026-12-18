@@ -1,0 +1,42 @@
+{
+  "name": "aws-sessions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Localhost AWS IAM Identity Center launcher using the AWS CLI SSO session, served by the AWS CLI as `aws portal`",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"aws portal --dev --no-open\" \"vite\"",
+    "dev:fake": "concurrently -k -n server,web \"aws portal --dev --fake --no-open\" \"vite\"",
+    "build": "vite build",
+    "start": "vite build && aws portal",
+    "start:fake": "vite build && aws portal --fake",
+    "package": "vite build && node scripts/package.ts",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.e2e.json",
+    "test": "vitest run && npm run test:py",
+    "test:py": "cd python && python3 -B -m unittest discover -s tests",
+    "test:e2e": "vite build && playwright test",
+    "site:capture": "vite build && node scripts/capture-site.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@mdi/font": "^7.4.47",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.47",
+    "vuetify": "^4.4.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "concurrently": "^10.1.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
+    "vite-plugin-vuetify": "^2.1.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.2"
+  }
+}

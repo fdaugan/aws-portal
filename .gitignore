@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.playwright-mcp/
+__pycache__/
+release/
+e2e/.home/
+test-results/
+playwright-report/

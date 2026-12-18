@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AWS Sessions: every AWS account you can reach, one keystroke away</title>
+    <meta
+      name="description"
+      content="A local portal for your AWS IAM Identity Center sign-ins, served by the AWS CLI itself as aws portal: favorites, a keyboard launcher, every session in one list, CLI profiles. Nothing to host."
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:title" content="AWS Sessions" />
+    <meta property="og:description" content="Every AWS account you can reach, one keystroke away. Served by the AWS CLI as aws portal." />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="assets/shots.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="nav">
+      <a class="nav__brand" href="#top">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>AWS Sessions</span>
+      </a>
+      <nav class="nav__links" aria-label="Sections">
+        <a href="#tour">Tour</a>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#security">Security</a>
+        <a href="#install">Install</a>
+      </nav>
+      <a class="btn btn--small btn--ghost" href="https://github.com/fdaugan/aws-portal">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" /></svg>
+        GitHub
+      </a>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero__aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="eyebrow reveal">For the AWS CLI v2 · macOS · Linux · Windows</p>
+        <h1 class="reveal">
+          Every AWS account you can reach.<br />
+          <span class="gradient-text">One keystroke away.</span>
+        </h1>
+        <p class="lead reveal">
+          A local portal for your IAM Identity Center sign-ins, served by the AWS CLI itself as
+          <code>aws&nbsp;portal</code>. Favorites, a keyboard launcher, every session in one list, CLI profiles. Nothing to
+          host, nothing else to install.
+        </p>
+        <div class="hero__cta reveal">
+          <a class="btn btn--primary" href="#install">Install</a>
+          <a class="btn btn--ghost" href="#tour">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+            Watch the tour
+          </a>
+        </div>
+        <p class="hero__command reveal" aria-label="Command"><span class="prompt">$</span> aws portal<span class="caret"></span></p>
+      </section>
+
+      <section class="tour" id="tour" aria-labelledby="tour-title">
+        <h2 id="tour-title" class="section-title reveal">From install to your first console, in one minute</h2>
+        <div class="player reveal">
+        <div class="stage" id="stage" aria-label="Animated tour of AWS Sessions" role="region">
+          <div class="world" id="world">
+            <div class="camera" id="camera">
+              <div class="term" id="term" aria-hidden="true">
+                <div class="window-bar"><i></i><i></i><i></i><span>Terminal</span></div>
+                <pre class="term__body" id="term-body"></pre>
+              </div>
+              <div class="browser" id="browser" aria-hidden="true">
+                <div class="window-bar">
+                  <i></i><i></i><i></i>
+                  <span class="browser__url"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3Z" /></svg>127.0.0.1:47820</span>
+                </div>
+                <div class="browser__view" id="view"></div>
+              </div>
+              <div class="ring" id="ring"></div>
+              <div class="cursor" id="cursor">
+                <svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 2.5 19.5 13l-7 1.2 3.9 7.6-2.9 1.4-3.8-7.5L4.6 20Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" /></svg>
+                <span class="cursor__ripple"></span>
+              </div>
+            </div>
+          </div>
+          <div class="keys" id="keys" aria-hidden="true"></div>
+          <div class="overlay overlay--start" id="start">
+            <button class="play-big" id="start-button" type="button" aria-label="Play the tour">
+              <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+            </button>
+            <p>Play the tour</p>
+          </div>
+          <div class="overlay overlay--end" id="outro" hidden>
+            <img src="assets/logo.svg" alt="" width="64" height="64" />
+            <p class="outro__command"><span class="prompt">$</span> aws portal</p>
+            <div class="outro__actions">
+              <button class="btn btn--ghost" id="replay" type="button">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z" /></svg>
+                Replay
+              </button>
+              <a class="btn btn--primary" href="#install">Install</a>
+            </div>
+          </div>
+        </div>
+        <div class="caption" id="caption" aria-live="polite">
+          <span class="caption__chapter" id="caption-chapter"></span>
+          <strong id="caption-title"></strong>
+          <span id="caption-text"></span>
+        </div>
+        </div>
+        <div class="tour__controls reveal">
+          <button class="icon-btn" id="toggle" type="button" aria-label="Pause">
+            <svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+            <svg class="i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+          </button>
+          <ol class="chapters" id="chapters"></ol>
+        </div>
+      </section>
+
+      <section class="features" id="features" aria-labelledby="features-title">
+        <h2 id="features-title" class="section-title reveal">Built for people with many accounts</h2>
+        <p class="section-lead reveal">
+          Everything the IAM Identity Center portal does, and what it doesn't: your favorites, your tags, your links, the
+          keyboard, and every organization you sign in to.
+        </p>
+        <div class="grid">
+          <article class="card reveal">
+            <div class="lens" data-shot="roles" data-rect="340,345,470,180"></div>
+            <h3>Every account, every role</h3>
+            <p>
+              Your accounts and roles, placed in the organization's OU tree. Click a role: the console opens signed in, in a
+              new tab. Or copy access keys for the terminal.
+            </p>
+          </article>
+          <article class="card reveal">
+            <div class="lens" data-shot="launcher" data-rect="322,82,430,180"></div>
+            <h3>A launcher for the keyboard</h3>
+            <p>
+              <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>, a few letters of a name, an ID or an OU, then <kbd>Enter</kbd>:
+              the role you used last opens. <kbd>→</kbd> lists the others.
+            </p>
+          </article>
+          <article class="card reveal">
+            <div class="lens" data-shot="all-sessions" data-rect="314,196,470,300"></div>
+            <h3>Every session in one list</h3>
+            <p>
+              Several organizations? <em>All sessions</em> lists their accounts side by side. A session that needs a sign-in
+              says so, with its own button.
+            </p>
+          </article>
+          <article class="card reveal">
+            <div class="lens" data-shot="accounts" data-rect="318,200,470,270"></div>
+            <h3>Favorites, tags, colors, links</h3>
+            <p>
+              Star what you use, tag accounts and filter on a tag, give them a color and an icon, and keep links to the
+              console pages you open most.
+            </p>
+          </article>
+          <article class="card reveal">
+            <div class="lens" data-shot="profiles" data-rect="236,196,470,300"></div>
+            <h3>CLI profiles, ready to paste</h3>
+            <p>
+              <code>[profile …]</code> sections for one role or all your favorites, through your SSO session. Profiles you
+              already have are named, never repeated. Your config is never written.
+            </p>
+          </article>
+          <article class="card reveal">
+            <div class="lens" data-shot="dark" data-rect="318,200,470,290"></div>
+            <h3>Light or dark, like the console</h3>
+            <p>
+              The look of the AWS console, in both themes. Your settings stay in your browser, with export and import to
+              move them.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="how" id="how" aria-labelledby="how-title">
+        <h2 id="how-title" class="section-title reveal">How it works</h2>
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step__n">1</span>
+            <h3>Install</h3>
+            <p>
+              <code>install.sh</code> (or <code>install.ps1</code> on Windows) copies a small Python package and adds two
+              lines to <code>~/.aws/config</code>. It checks that the CLI still works, and puts everything back if not.
+            </p>
+          </li>
+          <li class="step reveal">
+            <span class="step__n">2</span>
+            <h3>Run <code>aws portal</code></h3>
+            <p>
+              The AWS CLI serves the page on <code>127.0.0.1</code>, with the Python it comes with and the sign-ins of
+              <code>aws sso login</code>. No Node, no pip, no Docker.
+            </p>
+          </li>
+          <li class="step reveal">
+            <span class="step__n">3</span>
+            <h3>Unlock your browser</h3>
+            <p>Open the link it prints, once. Only the browsers you unlocked can use the portal.</p>
+          </li>
+        </ol>
+        <div class="flow reveal" aria-hidden="true">
+          <div class="flow__node"><strong>Your browser</strong><span>the page, your settings</span></div>
+          <svg class="flow__wire" viewBox="0 0 120 20" preserveAspectRatio="none"><path d="M0 10H120" /></svg>
+          <div class="flow__node flow__node--main"><strong>aws portal</strong><span>inside the AWS CLI, on 127.0.0.1</span></div>
+          <svg class="flow__wire" viewBox="0 0 120 20" preserveAspectRatio="none"><path d="M0 10H120" /></svg>
+          <div class="flow__node"><strong>AWS</strong><span>IAM Identity Center, Organizations, sign-in</span></div>
+        </div>
+      </section>
+
+      <section class="security" id="security" aria-labelledby="security-title">
+        <h2 id="security-title" class="section-title reveal">It can open every account you can reach. So it stays yours.</h2>
+        <div class="grid grid--4">
+          <div class="point reveal">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M4 5h16v10H4zm-2 12h20v2H2z" /></svg>
+            <h3>Local only</h3>
+            <p>Listens on <code>127.0.0.1</code>, and checks the host and origin of every request.</p>
+          </div>
+          <div class="point reveal">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4z" /></svg>
+            <h3>Unlocked browsers only</h3>
+            <p>A random secret, in the link printed at start, unlocks a browser. Other pages and programs get nothing.</p>
+          </div>
+          <div class="point reveal">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v15H6zm8 1.5V8h4.5z" /></svg>
+            <h3>Your files stay yours</h3>
+            <p>Never writes <code>~/.aws/config</code> or <code>~/.aws/credentials</code>. It renews SSO tokens like the CLI.</p>
+          </div>
+          <div class="point reveal">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5Zm-1 15-4-4 1.4-1.4L11 13.2l5.6-5.6L18 9Z" /></svg>
+            <h3>No server, no tracking</h3>
+            <p>Settings live in your browser. The page talks to your machine only; your machine talks to AWS.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="install" id="install" aria-labelledby="install-title">
+        <h2 id="install-title" class="section-title reveal">Install</h2>
+        <p class="section-lead reveal">
+          Needs the AWS CLI v2 with Python 3.10 or later: any official installer since 2.12.2. Download the archive from the
+          <a href="https://github.com/fdaugan/aws-portal/releases/latest">latest release</a>, then:
+        </p>
+        <div class="tabs reveal">
+          <div class="tabs__list" role="tablist" aria-label="System">
+            <button role="tab" id="tab-unix" aria-controls="panel-unix" aria-selected="true" type="button">macOS · Linux</button>
+            <button role="tab" id="tab-win" aria-controls="panel-win" aria-selected="false" tabindex="-1" type="button">Windows</button>
+          </div>
+          <div class="code" role="tabpanel" id="panel-unix" aria-labelledby="tab-unix">
+            <button class="copy" type="button">Copy</button>
+            <pre><code>tar -xzf aws-portal-&lt;version&gt;.tar.gz
+cd aws-portal-&lt;version&gt;
+./install.sh
+aws portal</code></pre>
+          </div>
+          <div class="code" role="tabpanel" id="panel-win" aria-labelledby="tab-win" hidden>
+            <button class="copy" type="button">Copy</button>
+            <pre><code>tar -xzf aws-portal-&lt;version&gt;.tar.gz
+cd aws-portal-&lt;version&gt;
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+aws portal</code></pre>
+          </div>
+        </div>
+        <p class="fine reveal">
+          Run it again to upgrade; <code>--uninstall</code> (<code>-Uninstall</code> on Windows) takes it back out, keeping
+          a copy of your config from before.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <img src="assets/logo.svg" alt="" width="20" height="20" /> AWS Sessions ·
+        <a href="https://github.com/fdaugan/aws-portal">Source on GitHub</a>
+      </p>
+      <p class="fine">
+        An independent project, not affiliated with or endorsed by Amazon Web Services. AWS and related marks are
+        trademarks of Amazon.com, Inc. or its affiliates. The screens show made-up accounts.
+      </p>
+    </footer>
+  </body>
+</html>

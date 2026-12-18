@@ -1,0 +1,1302 @@
+/*
+ * The AWS console look (Cloudscape's "one-theme", the compact console style of late 2026) applied to Vuetify.
+ * Colors live in the Vuetify themes (src/plugins/aws-theme.ts) and are read here as rgb(var(--v-theme-<name>));
+ * this file holds the other tokens (as a console page resolves them) and the overrides.
+ */
+
+/* ---------- Tokens ---------- */
+
+:root {
+  /* The console's fonts when installed, else Inter (bundled, src/plugins/vuetify.ts). */
+  --v-font-body: "Ember Modern Text UI", "Amazon Ember", "Inter Variable", Inter, "Helvetica Neue", Roboto, Arial, sans-serif;
+  --v-font-heading: "Ember Modern Text UI", "Amazon Ember", "Inter Variable", Inter, "Helvetica Neue", Roboto, Arial, sans-serif;
+  --aws-font-mono: Monaco, Menlo, Consolas, 'Courier Prime', Courier, 'Courier New', monospace;
+
+  --aws-radius-button: 4px;
+  --aws-radius-input: 4px;
+  --aws-radius-dropdown: 4px;
+  --aws-radius-container: 2px;
+  --aws-radius-alert: 2px;
+  --aws-radius-badge: 16px;
+  --aws-control-height: 30px;
+
+  --aws-space-xxs: 4px;
+  --aws-space-xs: 8px;
+  --aws-space-s: 12px;
+  --aws-space-m: 16px;
+  --aws-space-l: 20px;
+  --aws-space-xl: 24px;
+  --aws-space-xxl: 32px;
+
+  --aws-shadow-container: 0 0 1px 1px #ebebeb, 0 1px 8px 2px rgba(0, 0, 0, 0.12);
+  --aws-shadow-dropdown: 0 4px 20px 1px rgba(0, 0, 0, 0.1);
+}
+
+.v-theme--dark {
+  --aws-shadow-container: 0 1px 8px 2px rgba(0, 0, 0, 0.6);
+  --aws-shadow-dropdown: 0 4px 20px 1px rgba(0, 0, 0, 1);
+}
+
+/* ---------- Typography ---------- */
+
+.v-application,
+.v-overlay-container {
+  font-family: var(--v-font-body);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.aws-h1,
+.aws-h2,
+.aws-h3,
+.aws-h4 {
+  font-family: var(--v-font-heading);
+  font-weight: 500;
+  color: rgb(var(--v-theme-heading));
+  margin: 0;
+}
+.aws-h1 {
+  font-size: 24px;
+  line-height: 30px;
+}
+.aws-h2 {
+  font-size: 20px;
+  line-height: 24px;
+}
+.aws-h3 {
+  font-size: 18px;
+  line-height: 22px;
+}
+.aws-h4 {
+  font-size: 16px;
+  line-height: 20px;
+}
+.aws-body {
+  font-size: 14px;
+  line-height: 20px;
+}
+.aws-small {
+  font-size: 12px;
+  line-height: 16px;
+}
+.aws-counter {
+  font-weight: 400;
+  color: rgb(var(--v-theme-text-muted));
+}
+.aws-mono,
+code,
+pre {
+  font-family: var(--aws-font-mono);
+}
+
+/* Cloudscape never capitalizes or spaces out labels. */
+.v-btn,
+.v-tab,
+.v-chip {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* ---------- Icons (Cloudscape artwork, src/plugins/aws-icons.ts) ---------- */
+
+.aws-icon {
+  display: inline-flex;
+}
+.aws-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  overflow: visible;
+}
+/* Cloudscape keeps a 2 px stroke whatever the icon size; non-scaling strokes do the same. */
+.aws-icon svg * {
+  vector-effect: non-scaling-stroke;
+}
+.v-icon--size-x-large.aws-icon svg,
+.aws-icon-big svg {
+  stroke-width: 3px;
+}
+.aws-icon-large svg {
+  stroke-width: 4px;
+}
+.aws-icon .filled {
+  fill: currentColor;
+}
+.aws-icon .no-stroke {
+  stroke: none;
+}
+.aws-icon .stroke-linejoin-round {
+  stroke-linejoin: round;
+}
+.aws-icon .stroke-linecap-round {
+  stroke-linecap: round;
+}
+/* Checkbox and radio drawings */
+.aws-icon .aws-control-off {
+  fill: rgb(var(--v-theme-surface));
+  stroke: rgb(var(--v-theme-border-input));
+  stroke-width: 1px;
+}
+.aws-icon .aws-control-on {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1px;
+}
+.aws-icon .aws-control-mark {
+  stroke: rgb(var(--v-theme-surface));
+  stroke-width: 2px;
+}
+.aws-icon .aws-control-dot {
+  fill: rgb(var(--v-theme-surface));
+  stroke: none;
+}
+
+/*
+ * ---------- Vuetify components ----------
+ * In Vuetify's own override layer: above its component styles, below its utility classes (spacing, colors),
+ * so a template can still say `mb-4` or `text-error`.
+ */
+@layer vuetify-overrides {
+  /* Focus: Cloudscape's 2 px ring, on keyboard focus only (dialogs and menus live outside .v-application). */
+  :focus-visible:not(input):not(textarea) {
+    outline: 2px solid rgb(var(--v-theme-focus));
+    outline-offset: 2px;
+  }
+
+  /* Buttons */
+  .v-btn {
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    box-shadow: none;
+  }
+  .v-btn .v-btn__overlay,
+  .v-btn .v-btn__underlay {
+    display: none;
+  }
+  .v-btn:not(.v-btn--icon) {
+    border-radius: var(--aws-radius-button);
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .v-btn--size-default:not(.v-btn--icon),
+  .v-btn--size-small:not(.v-btn--icon) {
+    --v-btn-height: var(--aws-control-height);
+  }
+  /* Normal button: light fill, 1 px grey border (color-*-button-normal-*). */
+  .v-btn--variant-outlined {
+    border: 1px solid rgb(var(--v-theme-border-input));
+    color: rgb(var(--v-theme-button-normal-text));
+    background: rgb(var(--v-theme-button-normal-bg));
+  }
+  .v-btn--variant-outlined:hover {
+    border-color: rgb(var(--v-theme-interactive));
+    color: rgb(var(--v-theme-interactive-hover));
+    background: rgb(var(--v-theme-button-hover-bg));
+  }
+  /* Icon button in a header (refresh): a bordered square, like the console's. */
+  .v-btn--icon.v-btn--variant-outlined {
+    width: var(--aws-control-height);
+    height: var(--aws-control-height);
+    border-radius: var(--aws-radius-button);
+  }
+  /* Main button: near-black in light mode, near-white in dark (color-background-button-primary-*). */
+  .v-btn--variant-flat {
+    border: 1px solid transparent;
+  }
+  .v-btn--variant-flat.bg-button-primary:hover {
+    background-color: rgb(var(--v-theme-button-primary-hover)) !important;
+  }
+  .v-btn--variant-text:not(.v-btn--icon) {
+    color: rgb(var(--v-theme-link));
+  }
+  .v-btn--variant-text:not(.v-btn--icon):hover {
+    color: rgb(var(--v-theme-link-hover));
+  }
+  .v-btn--icon {
+    color: rgb(var(--v-theme-interactive));
+  }
+  .v-btn--icon:hover {
+    color: rgb(var(--v-theme-interactive-hover));
+  }
+  .v-btn--disabled {
+    opacity: 1;
+    border-color: rgb(var(--v-theme-border-divider)) !important;
+    color: rgb(var(--v-theme-text-muted)) !important;
+    background: transparent !important;
+  }
+
+  /* Segmented control (v-btn-toggle): 1 px wrapper, 4 px corners, the active segment tinted
+     (color-background-segment-active, color-text-segment-*). */
+  .v-btn-group {
+    height: var(--aws-control-height) !important;
+    padding: 1px;
+    overflow: visible; /* Vuetify hides overflow, which clipped the focus ring of a segment */
+    border: 1px solid rgb(var(--v-theme-border-input)) !important;
+    border-radius: var(--aws-radius-button) !important;
+    background: rgb(var(--v-theme-surface));
+  }
+  .v-btn-group .v-btn {
+    border: none !important;
+    border-radius: 3px !important;
+    color: rgb(var(--v-theme-interactive)) !important;
+    background: transparent !important;
+    padding: 0 12px;
+    height: 100% !important;
+  }
+  .v-btn-group .v-btn:hover:not(.v-btn--active) {
+    background: rgb(var(--v-theme-button-hover-bg)) !important;
+    color: rgb(var(--v-theme-link-hover)) !important;
+  }
+  /* The light tint alone is too faint on white: an accent edge marks the selected segment. */
+  .v-btn-group .v-btn.v-btn--active {
+    background: rgb(var(--v-theme-segment-active)) !important;
+    color: rgb(var(--v-theme-on-segment-active)) !important;
+    box-shadow: inset 0 0 0 1px rgb(var(--v-theme-primary));
+  }
+
+  /* Tooltips look like Cloudscape popovers: surface, 1 px border, dropdown shadow, body text. */
+  .v-tooltip > .v-overlay__content {
+    padding: var(--aws-space-xs) var(--aws-space-s);
+    border: 1px solid rgb(var(--v-theme-border-divider));
+    border-radius: var(--aws-radius-dropdown);
+    background: rgb(var(--v-theme-surface));
+    color: rgb(var(--v-theme-on-surface));
+    box-shadow: var(--aws-shadow-dropdown);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* Text fields, selects, comboboxes */
+  .v-field {
+    border-radius: var(--aws-radius-input);
+    font-size: 14px;
+    --v-field-padding-start: 12px;
+    --v-field-padding-end: 12px;
+  }
+  .v-field--variant-outlined {
+    --v-field-border-opacity: 1;
+    --v-field-border-width: 1px;
+    background: rgb(var(--v-theme-field)); /* white on the grey page, as the console's inputs */
+  }
+  .v-field--variant-outlined .v-field__outline {
+    color: rgb(var(--v-theme-border-input));
+  }
+  .v-field--variant-outlined.v-field--focused .v-field__outline {
+    color: rgb(var(--v-theme-focus));
+    --v-field-border-width: 2px;
+  }
+  .v-field--variant-outlined.v-field--error .v-field__outline {
+    color: rgb(var(--v-theme-error));
+  }
+  .v-input--density-compact {
+    --v-input-control-height: var(--aws-control-height);
+    --v-input-padding-top: 0px;
+  }
+  .v-input--density-compact .v-field__input {
+    min-height: var(--aws-control-height);
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .v-input--density-compact .v-field__append-inner,
+  .v-input--density-compact .v-field__prepend-inner,
+  .v-input--density-compact .v-field__clearable {
+    padding-top: 0;
+    align-items: center;
+  }
+  .v-field__input input::placeholder,
+  .v-field__input::placeholder {
+    color: rgb(var(--v-theme-text-muted));
+    opacity: 1;
+    font-style: italic;
+  }
+  .v-messages {
+    font-size: 12px;
+    line-height: 16px;
+    opacity: 1;
+  }
+  .v-input__details {
+    padding-inline: 0;
+  }
+
+  /* Dropdown menus */
+  .v-menu > .v-overlay__content {
+    border-radius: var(--aws-radius-dropdown);
+    box-shadow: var(--aws-shadow-dropdown);
+    border: 1px solid rgb(var(--v-theme-border-divider));
+  }
+  .v-menu > .v-overlay__content > .v-list,
+  .v-menu > .v-overlay__content > .v-card {
+    border-radius: var(--aws-radius-dropdown);
+    box-shadow: none;
+    padding: 4px;
+  }
+  .v-menu .v-list-item {
+    border-radius: var(--aws-radius-dropdown);
+    min-height: 30px;
+  }
+  .v-list-item .v-list-item__overlay {
+    display: none;
+  }
+  .v-list-item--link:hover,
+  .v-list-item--link:focus-visible {
+    background: rgb(var(--v-theme-item-hover-bg));
+  }
+  .v-menu .v-list-item--active {
+    background: rgb(var(--v-theme-item-selected-bg));
+    box-shadow: inset 0 0 0 2px rgb(var(--v-theme-focus));
+    color: rgb(var(--v-theme-on-surface));
+  }
+
+  /* Checkboxes and radios (drawn by the icon set) */
+  .v-selection-control__input::before {
+    display: none;
+  }
+  /* That halo was Vuetify's only focus mark: ring the box instead, and the switch's track. */
+  .v-selection-control--focus-visible .v-selection-control__input {
+    outline: 2px solid rgb(var(--v-theme-focus));
+    outline-offset: 2px;
+    border-radius: var(--aws-radius-badge);
+  }
+  .v-switch .v-selection-control--focus-visible .v-selection-control__input {
+    outline: none;
+  }
+  .v-switch .v-selection-control--focus-visible .v-switch__track {
+    outline: 2px solid rgb(var(--v-theme-focus));
+    outline-offset: 2px;
+  }
+  .v-selection-control__input > .v-icon {
+    opacity: 1;
+  }
+  .v-selection-control__wrapper,
+  .v-selection-control__input {
+    width: 24px;
+    height: 24px;
+  }
+  .v-selection-control .v-label {
+    opacity: 1;
+    font-size: 14px;
+    color: rgb(var(--v-theme-on-surface));
+  }
+
+  /* Toggle (v-switch): 24×16 track, 12 px handle */
+  .v-switch .v-selection-control {
+    min-height: 32px;
+  }
+  .v-switch .v-switch__track {
+    width: 24px;
+    min-width: 24px;
+    height: 16px;
+    border-radius: 8px;
+    opacity: 1;
+    background-color: rgb(var(--v-theme-text-muted)) !important;
+  }
+  .v-switch .v-selection-control--dirty .v-switch__track {
+    background-color: rgb(var(--v-theme-primary)) !important;
+  }
+  /* Vuetify colors the handle with a utility class (bg-primary); Cloudscape's is always white. */
+  .v-switch .v-switch__thumb {
+    width: 12px;
+    height: 12px;
+    background: #ffffff !important;
+    color: #ffffff !important;
+    box-shadow: none;
+  }
+  .v-switch .v-selection-control__wrapper {
+    width: 24px;
+  }
+  .v-switch .v-selection-control__input {
+    width: 16px;
+    transform: translateX(-4px);
+  }
+  .v-switch .v-selection-control--dirty .v-selection-control__input {
+    transform: translateX(4px);
+  }
+  .v-switch .v-selection-control .v-label {
+    padding-inline-start: 8px;
+  }
+
+  /* Cards and dialogs */
+  .v-card {
+    box-shadow: none;
+  }
+  .v-dialog > .v-overlay__scrim {
+    background: rgb(35, 43, 55);
+    opacity: 0.7;
+  }
+}
+
+/* ---------- Form field and modal (src/components/aws) ---------- */
+
+.aws-form-field:not(:last-child) {
+  margin-bottom: var(--aws-space-l);
+}
+.aws-form-field__label {
+  display: block;
+  font-weight: 500;
+  color: rgb(var(--v-theme-heading));
+}
+.aws-form-field__description,
+.aws-form-field__constraint {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgb(var(--v-theme-text-muted));
+}
+.aws-form-field__control {
+  margin-top: var(--aws-space-xxs);
+}
+.aws-form-field__constraint,
+.aws-form-field__error {
+  margin-top: var(--aws-space-xxs);
+}
+.aws-form-field__error {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgb(var(--v-theme-error));
+}
+
+.v-card.aws-modal {
+  border-radius: var(--aws-radius-container);
+  box-shadow: var(--aws-shadow-dropdown);
+}
+.aws-modal__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--aws-space-xs);
+  padding: var(--aws-space-l) var(--aws-space-l) var(--aws-space-s);
+}
+.aws-modal__heading {
+  flex: 1;
+  min-width: 0;
+}
+.aws-modal__description {
+  margin: var(--aws-space-xxs) 0 0;
+  color: rgb(var(--v-theme-text-body-secondary));
+}
+.v-card .aws-modal__content {
+  padding: var(--aws-space-xxs) var(--aws-space-l) var(--aws-space-l);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: normal;
+}
+.aws-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--aws-space-xs);
+  padding: var(--aws-space-s) var(--aws-space-l) var(--aws-space-l);
+}
+.aws-section + .aws-section {
+  margin-top: var(--aws-space-l);
+  padding-top: var(--aws-space-l);
+  border-top: 1px solid rgb(var(--v-theme-border-divider));
+}
+.aws-section > .aws-h3 {
+  margin-bottom: var(--aws-space-s);
+}
+
+/* Code box (access keys) */
+.aws-code {
+  margin: 0;
+  padding: var(--aws-space-s) var(--aws-space-m);
+  border-radius: var(--aws-radius-input);
+  background: rgb(var(--v-theme-item-hover-bg));
+  font-family: var(--aws-font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ---------- Flash messages, copy feedback, status, badges (src/components/aws) ---------- */
+
+/* Pinned under the top navigation, beside the side navigation (Vuetify's layout variables), above dialogs (2400). */
+.aws-flashbar {
+  position: fixed;
+  z-index: 2500;
+  top: calc(var(--v-layout-top, 0px) + var(--aws-space-s));
+  left: calc(var(--v-layout-left, 0px) + var(--aws-space-l));
+  right: calc(var(--v-layout-right, 0px) + var(--aws-space-l));
+  display: flex;
+  flex-direction: column;
+  gap: var(--aws-space-xs);
+  pointer-events: none;
+}
+.aws-flash {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--aws-space-xs);
+  padding: var(--aws-space-xs) var(--aws-space-xs) var(--aws-space-xs) var(--aws-space-s);
+  border-radius: var(--aws-radius-alert);
+  border-inline-start: 4px solid;
+  color: rgb(var(--v-theme-on-surface));
+  box-shadow: var(--aws-shadow-dropdown);
+}
+/* One-theme notices: tinted status background, the status color as a bar on the left and on the icon. */
+.aws-flash--success {
+  background: rgb(var(--v-theme-status-success-bg));
+  border-color: rgb(var(--v-theme-success));
+}
+.aws-flash--error {
+  background: rgb(var(--v-theme-status-error-bg));
+  border-color: rgb(var(--v-theme-error));
+}
+.aws-flash--info {
+  background: rgb(var(--v-theme-status-info-bg));
+  border-color: rgb(var(--v-theme-info));
+}
+.aws-flash--warning {
+  background: rgb(var(--v-theme-status-warning-bg));
+  border-color: rgb(var(--v-theme-warning));
+}
+.aws-flash--success .aws-flash__icon {
+  color: rgb(var(--v-theme-success));
+}
+.aws-flash--error .aws-flash__icon {
+  color: rgb(var(--v-theme-error));
+}
+.aws-flash--info .aws-flash__icon {
+  color: rgb(var(--v-theme-info));
+}
+.aws-flash--warning .aws-flash__icon {
+  color: rgb(var(--v-theme-warning));
+}
+.aws-flash__icon {
+  margin-top: 6px;
+}
+.aws-flash__text {
+  flex: 1;
+  padding: 4px 0;
+}
+.aws-flash .aws-flash__dismiss {
+  color: inherit;
+}
+/* The blue focus ring disappears on the notice colors: draw it in the notice's text color. */
+.aws-flash :focus-visible {
+  outline-color: currentColor;
+}
+.aws-flash-enter-from,
+.aws-flash-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.aws-flash-enter-active,
+.aws-flash-leave-active {
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+
+.aws-copy {
+  position: relative;
+  display: inline-flex;
+}
+.aws-copy__popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  white-space: nowrap;
+  border-radius: var(--aws-radius-dropdown);
+  border: 1px solid rgb(var(--v-theme-border-divider));
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  box-shadow: var(--aws-shadow-dropdown);
+  z-index: 1;
+}
+.aws-copy__popover--bottom {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+.aws-status {
+  display: inline-flex;
+  align-items: center;
+}
+
+.aws-badge {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: var(--aws-radius-badge);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.aws-badge--grey {
+  background: rgb(var(--v-theme-badge-grey));
+}
+.aws-badge--blue {
+  background: #295eff; /* one-theme blue (color-text-accent), white text 5.1:1 */
+}
+.aws-badge--green {
+  background: #00802f;
+}
+.aws-badge--red {
+  background: #db0000;
+}
+
+/* Alerts (v-alert, variant outlined by default): 4 px status bar on the left, tinted background, body-colored text. */
+@layer vuetify-overrides {
+  .v-alert {
+    border-radius: var(--aws-radius-alert);
+    padding: var(--aws-space-xs) var(--aws-space-m);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .v-alert--variant-outlined {
+    border: none;
+    border-inline-start: 4px solid currentColor;
+  }
+  .v-alert--variant-outlined .v-alert__content,
+  .v-alert--variant-outlined .v-alert__append {
+    color: rgb(var(--v-theme-on-surface));
+  }
+  .v-alert--variant-outlined.text-info {
+    background: rgb(var(--v-theme-status-info-bg));
+  }
+  .v-alert--variant-outlined.text-success {
+    background: rgb(var(--v-theme-status-success-bg));
+  }
+  .v-alert--variant-outlined.text-warning {
+    background: rgb(var(--v-theme-status-warning-bg));
+  }
+  .v-alert--variant-outlined.text-error {
+    background: rgb(var(--v-theme-status-error-bg));
+  }
+  .v-alert__prepend {
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+  .v-alert-title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: rgb(var(--v-theme-heading));
+  }
+  .v-alert__append {
+    align-self: center;
+  }
+}
+
+/* ---------- Page shell: top bar, toolbar, side navigation, breadcrumbs, page header ---------- */
+
+/* The console's top bar is light now (dark in dark mode), a thin rule under it. */
+.aws-top-nav.v-app-bar {
+  border-bottom: 1px solid rgb(var(--v-theme-border-divider));
+  color: rgb(var(--v-theme-on-top-nav));
+}
+/* Thin vertical rules between the utilities on the right. */
+.aws-top-nav__divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 20px;
+  background: rgb(var(--v-theme-border-divider));
+}
+
+/* The toolbar under the top bar: side-panel toggle, then the breadcrumbs. */
+.aws-toolbar.v-app-bar {
+  border-bottom: 1px solid rgb(var(--v-theme-border-divider));
+}
+.aws-toolbar .v-toolbar__content {
+  gap: var(--aws-space-s);
+  padding-inline: var(--aws-space-s) var(--aws-space-l);
+}
+.aws-toolbar .aws-toolbar__toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--aws-radius-button);
+}
+.aws-toolbar .aws-toolbar__toggle--open {
+  background: rgb(var(--v-theme-toggle-open));
+  color: rgb(var(--v-theme-on-toggle-open));
+}
+.aws-toolbar .aws-toolbar__toggle--open:hover {
+  color: rgb(var(--v-theme-on-toggle-open));
+}
+.aws-toolbar__breadcrumbs {
+  flex: 1;
+  min-width: 0;
+}
+.aws-toolbar .aws-breadcrumbs ol {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  /* Room inside the clip for the focus ring of a crumb (2 px at 2 px offset). */
+  padding: 4px;
+  margin: -4px;
+}
+/* Vuetify clips the toolbar's content; the copy feedback opens below the bar. */
+.aws-top-nav .v-toolbar__content {
+  overflow: visible;
+}
+.aws-top-nav__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--aws-space-xs);
+  margin-inline-start: var(--aws-space-xs);
+  min-width: 0;
+}
+.aws-top-nav__identity:first-child {
+  margin-inline-start: var(--aws-space-l);
+}
+.aws-top-nav__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--aws-radius-button);
+  background: #295eff; /* one-theme blue (color-text-accent), white text 5.1:1 */
+  color: #ffffff;
+}
+.aws-top-nav__title {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgb(var(--v-theme-on-top-nav));
+}
+.aws-top-nav .aws-top-nav__utility,
+.aws-top-nav .v-btn--icon {
+  color: rgb(var(--v-theme-on-top-nav));
+}
+.aws-top-nav__user {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aws-space-xxs);
+  max-width: 260px;
+  min-width: 0;
+  color: rgb(var(--v-theme-on-top-nav));
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .aws-top-nav__user,
+  .aws-top-nav__divider--user {
+    display: none;
+  }
+}
+.aws-top-nav .aws-top-nav__utility {
+  padding: 0 var(--aws-space-xs);
+}
+.aws-top-nav .aws-status {
+  color: rgb(var(--v-theme-on-top-nav));
+  white-space: nowrap;
+}
+
+.aws-side-nav-drawer.v-navigation-drawer {
+  border-inline-end: 1px solid rgb(var(--v-theme-border-divider));
+  box-shadow: none;
+}
+.aws-side-nav {
+  padding: var(--aws-space-l) 0;
+}
+.aws-side-nav__header {
+  display: flex;
+  align-items: center;
+  gap: var(--aws-space-xxs);
+  min-height: 32px;
+  margin: 0 var(--aws-space-s) var(--aws-space-s) var(--aws-space-xl);
+  padding-bottom: var(--aws-space-s);
+  border-bottom: 1px solid rgb(var(--v-theme-border-divider));
+}
+.aws-side-nav__progress {
+  margin: 0 var(--aws-space-s) var(--aws-space-s) var(--aws-space-xl);
+}
+/* As in the console: a small context line (the session) above the panel's bold title. */
+.aws-side-nav__heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-inline-end: auto;
+}
+.aws-side-nav__context {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgb(var(--v-theme-text-muted));
+}
+.aws-side-nav__title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  color: rgb(var(--v-theme-heading));
+}
+.aws-side-nav__all,
+.aws-side-nav__tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - var(--aws-space-s) - var(--aws-space-m));
+  min-height: 28px;
+  margin: 0 var(--aws-space-s) 0 var(--aws-space-m);
+  padding: 4px var(--aws-space-xs);
+  border: 0;
+  border-radius: var(--aws-radius-input);
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  color: rgb(var(--v-theme-on-surface));
+}
+.aws-side-nav__all:hover,
+.aws-side-nav__tag:hover {
+  color: rgb(var(--v-theme-link-hover));
+}
+/* The current item: bold, in the heading color, no background. */
+.aws-side-nav__all--active,
+.aws-side-nav__tag--active {
+  color: rgb(var(--v-theme-heading));
+  font-weight: 700;
+}
+/* Tags under the OU tree: the console's divider and section heading, then items like "All accounts". */
+.aws-side-nav__section {
+  margin: var(--aws-space-m) var(--aws-space-s) var(--aws-space-xs) var(--aws-space-m);
+  padding: var(--aws-space-m) var(--aws-space-xs) 0;
+  border-top: 1px solid rgb(var(--v-theme-border-divider));
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  color: rgb(var(--v-theme-heading));
+}
+.aws-side-nav__tags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aws-side-nav__tag,
+.aws-side-nav__all {
+  gap: var(--aws-space-xs);
+}
+.aws-side-nav__name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@layer vuetify-overrides {
+  .aws-side-nav .v-treeview {
+    padding: 0 var(--aws-space-s) 0 var(--aws-space-m);
+    background: transparent;
+  }
+  .aws-side-nav .v-treeview .v-list-item {
+    min-height: 28px;
+    padding-block: 2px;
+    border-radius: var(--aws-radius-input);
+  }
+  .aws-side-nav .v-treeview .v-list-item-title {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: normal;
+  }
+  .aws-side-nav .v-treeview .v-list-item:hover .v-list-item-title {
+    color: rgb(var(--v-theme-link-hover));
+  }
+  /* The console's side navigation marks the current page in bold heading-colored text, no background. */
+  .aws-side-nav .v-treeview .v-list-item--active {
+    color: rgb(var(--v-theme-heading));
+    font-weight: 700;
+  }
+  .aws-side-nav .v-treeview .v-list-item--active .v-list-item-title {
+    font-weight: 700;
+  }
+}
+
+/* One-theme links are body-colored, so they are underlined at rest; blue on hover. */
+.aws-link {
+  color: rgb(var(--v-theme-link));
+  text-decoration: underline;
+}
+.aws-link:hover {
+  color: rgb(var(--v-theme-link-hover));
+}
+
+.aws-breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aws-breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.aws-breadcrumbs li:last-child {
+  flex: none;
+  max-width: 50%;
+}
+.aws-breadcrumbs__separator {
+  margin: 0 var(--aws-space-xs);
+  color: rgb(var(--v-theme-text-muted));
+}
+/* Crumbs are body-colored underlined links, the current page plain in the heading color. */
+.aws-breadcrumbs a {
+  color: rgb(var(--v-theme-link));
+  text-decoration: underline;
+}
+.aws-breadcrumbs a:hover {
+  color: rgb(var(--v-theme-link-hover));
+}
+.aws-breadcrumbs__current {
+  color: rgb(var(--v-theme-heading));
+}
+/* Long OU names: each crumb is cut with an ellipsis, the whole name in its title. */
+.aws-breadcrumbs__current,
+.aws-breadcrumbs a {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aws-side-nav .aws-counter {
+  margin-inline-start: var(--aws-space-xs);
+}
+
+.v-container.aws-content {
+  max-width: 1280px;
+  padding: var(--aws-space-l) var(--aws-space-xxl) var(--aws-space-xxl);
+}
+.aws-text-filter {
+  display: flex;
+  align-items: center;
+  max-width: 720px;
+}
+.aws-text-filter .v-input {
+  flex: 1;
+}
+
+.aws-locked {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--aws-space-xl);
+}
+.aws-locked__box {
+  width: 480px;
+  max-width: 100%;
+  padding: var(--aws-space-xxl);
+  border-radius: var(--aws-radius-container);
+  background: rgb(var(--v-theme-surface));
+  box-shadow: var(--aws-shadow-container);
+  text-align: center;
+}
+
+/* ---------- Account sections: containers, favorite cards, recent table, account rows ---------- */
+
+.aws-container {
+  margin-bottom: var(--aws-space-l);
+  padding: var(--aws-space-s) var(--aws-space-l) var(--aws-space-l);
+  border-radius: var(--aws-radius-container);
+  background: rgb(var(--v-theme-surface));
+  box-shadow: var(--aws-shadow-container);
+}
+/* The dark shadow is invisible on the near-black page: the console adds a thin border. */
+.v-theme--dark .aws-container {
+  border: 1px solid rgb(var(--v-theme-border-divider));
+}
+.aws-container__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aws-space-s);
+  min-height: var(--aws-control-height);
+  margin-bottom: var(--aws-space-xs);
+}
+.aws-container__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--aws-space-xs);
+  flex-shrink: 0;
+}
+
+/* Actions that read as links (open a console): buttons for the keyboard, link styling for the eye. */
+button.aws-link {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--aws-radius-badge);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.aws-link.aws-link--strong {
+  font-weight: 500;
+}
+/* Account names: no underline, as in the IAM Identity Center portal; blue on hover like other links. */
+.aws-link.aws-link--account {
+  text-decoration: none;
+}
+.aws-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-avatar.aws-avatar {
+  border-radius: var(--aws-radius-input);
+  flex-shrink: 0;
+}
+.aws-avatar__initials {
+  font-weight: 700;
+  line-height: 1;
+}
+.aws-avatar--plain .aws-avatar__initials,
+.aws-avatar--plain .v-icon {
+  color: #ffffff;
+}
+
+.aws-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--aws-space-l);
+}
+.aws-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aws-space-s);
+  min-width: 0;
+  padding: var(--aws-space-m) var(--aws-space-l);
+  border: 1px solid rgb(var(--v-theme-border-divider)); /* color-border-card */
+  border-radius: var(--aws-radius-container);
+  background: rgb(var(--v-theme-surface));
+}
+.aws-card--striped::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  background: var(--aws-card-stripe);
+}
+.aws-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--aws-space-xs);
+  min-width: 0;
+}
+.aws-kv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--aws-space-s);
+  margin: 0;
+}
+.aws-kv > div {
+  min-width: 0;
+}
+.aws-kv dt {
+  font-weight: 500;
+  color: rgb(var(--v-theme-heading));
+}
+.aws-kv dd {
+  margin: 0;
+}
+
+.aws-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.aws-table th {
+  padding: 6px var(--aws-space-s);
+  text-align: start;
+  font-weight: 500;
+  color: rgb(var(--v-theme-column-header));
+  border-bottom: 1px solid rgb(var(--v-theme-border-divider));
+}
+/* Thin vertical rules between column headers, half the header's height, as in the console's tables. */
+.aws-table th + th {
+  background-image: linear-gradient(rgb(var(--v-theme-border-divider)), rgb(var(--v-theme-border-divider)));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 1px 50%;
+}
+.aws-table td {
+  padding: 6px var(--aws-space-s);
+  vertical-align: middle;
+  border-bottom: 1px solid rgb(var(--v-theme-border-divider-secondary));
+}
+/* Inline icon buttons in rows (star, edit, roles): 32 px instead of Vuetify's 40, so rows stay compact. */
+.aws-table .v-btn--icon,
+.account-row .v-btn--icon {
+  width: 32px;
+  height: 32px;
+}
+/* Row actions: icon buttons that keep the row as tall as the others. */
+.aws-table td.recent-row__actions {
+  padding-block: 0;
+  white-space: nowrap;
+}
+.aws-table td > *,
+.aws-table td .aws-link {
+  min-width: 0;
+}
+.aws-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.aws-table tbody tr:hover {
+  background: rgb(var(--v-theme-item-hover-bg));
+}
+
+.aws-account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aws-account-list > li + li {
+  border-top: 1px solid rgb(var(--v-theme-border-divider-secondary));
+}
+/* Grid so that the role lines line up under the account name. */
+.account-row {
+  display: grid;
+  grid-template-columns: auto 32px minmax(0, 1fr) auto;
+  column-gap: var(--aws-space-xs);
+  align-items: center;
+  padding: var(--aws-space-xxs) var(--aws-space-xs) var(--aws-space-xxs) 0;
+}
+.account-row:hover {
+  background: rgb(var(--v-theme-item-hover-bg));
+}
+.account-row__main {
+  display: contents;
+}
+.account-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* Under the account's details: its session (all-sessions list) and its tags. */
+.account-row__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+/* Saved console pages, on the account row and the favorite card. */
+.account-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--aws-space-s);
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.account-edit__link {
+  margin-bottom: var(--aws-space-s);
+  padding: var(--aws-space-xs) var(--aws-space-s);
+  border: 1px solid rgb(var(--v-theme-border-divider));
+  border-radius: var(--aws-radius-input);
+}
+.account-edit__link--error {
+  border-color: rgb(var(--v-theme-error));
+}
+.account-edit__link-label {
+  flex: 0 0 35%;
+}
+.account-row__actions {
+  display: flex;
+  align-items: center;
+}
+.account-row .account-row__star--on,
+.aws-card .favorite__star,
+.recent-row .recent-row__star--on {
+  color: rgb(var(--v-theme-warning));
+}
+.account-row__roles {
+  grid-column: 3 / -1;
+  list-style: none;
+  margin: var(--aws-space-xxs) 0 var(--aws-space-xs);
+  padding: 0;
+}
+.account-row__role {
+  display: flex;
+  align-items: center;
+  gap: var(--aws-space-s);
+  min-height: 28px;
+  min-width: 0;
+}
+.account-row__keys {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* The launcher (Ctrl-K): a dropdown-like panel near the top of the page. */
+.aws-launcher-dialog .v-overlay__content {
+  margin-top: 10vh;
+}
+.aws-launcher {
+  display: flex;
+  flex-direction: column;
+  max-height: 70vh;
+  padding: var(--aws-space-s);
+  border-radius: var(--aws-radius-container);
+  background: rgb(var(--v-theme-surface));
+  box-shadow: var(--aws-shadow-dropdown);
+}
+.aws-launcher__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--aws-space-s);
+  padding: var(--aws-space-xs) var(--aws-space-xs) 0;
+}
+.aws-launcher__list {
+  flex: 1;
+  min-height: 0;
+  margin: var(--aws-space-xs) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.aws-launcher__item {
+  display: flex;
+  align-items: center;
+  gap: var(--aws-space-s);
+  min-height: 40px;
+  padding: var(--aws-space-xxs) var(--aws-space-s);
+  border: 2px solid transparent;
+  border-radius: var(--aws-radius-input);
+  cursor: pointer;
+}
+/* The active option: the console's selected item, a light fill with the selection border. */
+.aws-launcher__item--active {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-item-selected-bg));
+}
+.aws-launcher__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.aws-launcher__name {
+  font-weight: 700;
+}
+.aws-launcher__role {
+  max-width: 40%;
+}
+.aws-launcher__empty {
+  padding: var(--aws-space-s);
+}
+.aws-launcher__keys {
+  margin: var(--aws-space-xs) var(--aws-space-xs) 0;
+}

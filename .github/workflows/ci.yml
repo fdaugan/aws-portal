@@ -1,0 +1,109 @@
+# Tests on every push to main and every pull request; on a v* tag, also builds the release archive and
+# publishes it as a GitHub release. The runners come with the AWS CLI v2 and PowerShell, which the
+# installer tests use on scratch config files only. No test reaches AWS.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  linux:
+    name: Web app, server, installers and browser tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Web app tests
+        run: npx vitest run
+      - name: Server tests, and install.sh and install.ps1 with the AWS CLI
+        run: |
+          aws --version
+          pwsh --version
+          npm run test:py
+      - name: Browser for the browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  windows:
+    name: Server and install.ps1 (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Server tests, and install.ps1 with PowerShell 7
+        run: |
+          aws --version
+          python -B -m unittest discover -s tests
+      - name: install.ps1 with Windows PowerShell 5.1
+        env:
+          TEST_POWERSHELL: powershell
+        run: python -B -m unittest tests.test_release
+
+  release:
+    name: Release archive
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: The tag names the version of package.json
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but package.json says $version."
+            exit 1
+          fi
+      - run: npm run package
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/aws-portal-*.tar.gz --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
