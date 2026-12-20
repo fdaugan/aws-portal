@@ -1,5 +1,6 @@
 # Tests on every push to main and every pull request; on a v* tag, also builds the release archive and
-# publishes it as a GitHub release. The runners come with the AWS CLI v2 and PowerShell, which the
+# publishes it as a GitHub release, then runs the README's install and uninstall blocks as written, on Linux,
+# macOS and Windows, against that release. The runners come with the AWS CLI v2 and PowerShell, which the
 # installer tests use on scratch config files only. No test reaches AWS.
 name: CI
 
@@ -116,3 +117,48 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" release/aws-portal.tar.gz --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+
+  install-check:
+    name: Install from the README (${{ matrix.os }})
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install block
+        if: runner.os != 'Windows'
+        run: |
+          node scripts/install-blocks.ts install-sh > "$RUNNER_TEMP/install.sh"
+          sh -e "$RUNNER_TEMP/install.sh"
+          grep -qx 'portal = aws_sessions' ~/.aws/config
+      - name: Uninstall block
+        if: runner.os != 'Windows'
+        run: |
+          node scripts/install-blocks.ts uninstall-sh > "$RUNNER_TEMP/uninstall.sh"
+          sh -e "$RUNNER_TEMP/uninstall.sh"
+          if grep -q aws_sessions ~/.aws/config; then echo "::error::the config still loads aws_sessions"; exit 1; fi
+          test ! -e ~/.local/share/aws-portal
+      - name: Install block (Windows PowerShell 5.1, as pasted)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Invoke-Expression (node scripts/install-blocks.ts install-powershell | Out-String)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Select-String -LiteralPath "$HOME\.aws\config" -Pattern '^portal = aws_sessions$' -Quiet)) { throw 'no portal line in the config' }
+      - name: Uninstall block (Windows PowerShell 5.1, as pasted)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Invoke-Expression (node scripts/install-blocks.ts uninstall-powershell | Out-String)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Select-String -LiteralPath "$HOME\.aws\config" -Pattern 'aws_sessions' -Quiet) { throw 'the config still loads aws_sessions' }
+          if (Test-Path "$env:LOCALAPPDATA\aws-portal") { throw 'the install folder is still there' }

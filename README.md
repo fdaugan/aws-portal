@@ -471,7 +471,8 @@ PowerShell 7 and Windows PowerShell 5.1. The runners come with the AWS CLI v2, w
 scratch config files; no test reaches AWS.
 
 **Releases.** Pushing a `v<version>` tag that matches `package.json` builds the release archive and publishes it
-as a GitHub release.
+as a GitHub release. Then the README's install and uninstall blocks run as written, on Linux, macOS and Windows,
+against the published release.
 
 **Project page.** `.github/workflows/pages.yml` publishes `site/` to GitHub Pages when it changes on `main`.
 
