@@ -114,10 +114,10 @@ with `curl` into a new empty folder, extracts it and runs the installer.
 
 <!-- block: install-sh -->
 ```sh
-cd "$(mktemp -d)"
-curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
-tar -xzf aws-portal.tar.gz
-aws-portal/install.sh
+cd "$(mktemp -d)" &&
+curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz &&
+tar -xzf aws-portal.tar.gz &&
+sh aws-portal/install.sh
 ```
 
 **Windows** (Windows PowerShell 5.1 or PowerShell 7; Windows 10 and later come with `curl.exe` and `tar`)
@@ -132,6 +132,11 @@ powershell -ExecutionPolicy Bypass -File aws-portal\install.ps1
 
 Then start it with `aws portal`. Paste the same block again to upgrade.
 
+If `curl` can't reach GitHub, set `HTTPS_PROXY` first when you are behind a proxy (`curl` doesn't use the system's
+proxy settings), or download `aws-portal.tar.gz` from the
+[latest release](https://github.com/fdaugan/aws-portal/releases/latest) with your browser, then run the block's last
+two lines in the folder that holds it.
+
 <details>
 <summary><b>Uninstall</b></summary>
 
@@ -140,10 +145,10 @@ lines and the files back out, keeping a copy of your config from before.
 
 <!-- block: uninstall-sh -->
 ```sh
-cd "$(mktemp -d)"
-curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
-tar -xzf aws-portal.tar.gz
-aws-portal/install.sh --uninstall
+cd "$(mktemp -d)" &&
+curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz &&
+tar -xzf aws-portal.tar.gz &&
+sh aws-portal/install.sh --uninstall
 ```
 
 <!-- block: uninstall-powershell -->

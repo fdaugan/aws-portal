@@ -8,10 +8,12 @@ const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
 const fence = (name: string, lang: string, body: string) => `<!-- block: ${name} -->\n\`\`\`${lang}\n${body}\n\`\`\`\n`
 const all = (body: string) => BLOCK_NAMES.map((n) => fence(n, 'sh', `${body} ${n}`)).join('\n')
 
-const INSTALL_SH = `cd "$(mktemp -d)"
-curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
-tar -xzf aws-portal.tar.gz
-aws-portal/install.sh`
+// Each line ends with && so that a failed step stops the paste, as it stops CI's `sh -e`; the installer runs
+// through sh, which works where /tmp forbids running programs.
+const INSTALL_SH = `cd "$(mktemp -d)" &&
+curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz &&
+tar -xzf aws-portal.tar.gz &&
+sh aws-portal/install.sh`
 
 const INSTALL_POWERSHELL = `cd (New-Item -Type Directory "$env:TEMP\\aws-portal-$(Get-Random)")
 curl.exe -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
@@ -62,6 +64,11 @@ describe('the install commands', () => {
       'install-sh': readme()['install-sh'],
       'install-powershell': readme()['install-powershell'],
     })
+  })
+
+  it('are the ones the tour types, line by line', () => {
+    const typed = [...read('site/app.js').matchAll(/type\('((?:[^'\\]|\\.)*)'/g)].map(([, line]) => line)
+    for (const line of readme()['install-sh'].split('\n')) expect(typed).toContain(line)
   })
 
   it('no page names a versioned archive any more', () => {

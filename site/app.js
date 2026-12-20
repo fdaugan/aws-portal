@@ -229,8 +229,8 @@
     termBody.append(c)
     return c
   }
-  const type = async (command) => {
-    out('p', '$ ')
+  const type = async (command, prompt = '$ ') => {
+    out('p', prompt)
     const text = out('c', '')
     const c = caret()
     await wait(450)
@@ -269,10 +269,10 @@
       setup: () => scene({ terminal: true }),
       async run() {
         await say('Install in one minute', 'Paste one block: it downloads the latest release and runs the installer. It needs only the AWS CLI v2.')
-        await type('cd "$(mktemp -d)"')
-        await type('curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz')
-        await type('tar -xzf aws-portal.tar.gz')
-        await type('aws-portal/install.sh')
+        await type('cd "$(mktemp -d)" &&')
+        await type('curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz &&', '> ')
+        await type('tar -xzf aws-portal.tar.gz &&', '> ')
+        await type('sh aws-portal/install.sh', '> ')
         await wait(500)
         await print('ok', 'Installed in ~/.local/share/aws-portal/aws_sessions, loaded by the AWS CLI through ~/.aws/config.', 120)
         await print('o', 'Start it with: aws portal (aws portal help for its options)', 900)

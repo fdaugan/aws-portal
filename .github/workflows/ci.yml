@@ -138,8 +138,12 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           node scripts/install-blocks.ts install-sh > "$RUNNER_TEMP/install.sh"
+          # The block's folder is gone with its shell: keep the version of the release it downloaded.
+          echo 'head -n 1 aws-portal/README.txt > "$RUNNER_TEMP/version.txt"' >> "$RUNNER_TEMP/install.sh"
           sh -e "$RUNNER_TEMP/install.sh"
           grep -qx 'portal = aws_sessions' ~/.aws/config
+          installed=$(cat "$RUNNER_TEMP/version.txt")
+          if [ "$installed" != "AWS Portal ${GITHUB_REF_NAME#v}" ]; then echo "::error::installed $installed, not $GITHUB_REF_NAME"; exit 1; fi
       - name: Uninstall block
         if: runner.os != 'Windows'
         run: |
@@ -154,6 +158,8 @@ jobs:
           Invoke-Expression (node scripts/install-blocks.ts install-powershell | Out-String)
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if (-not (Select-String -LiteralPath "$HOME\.aws\config" -Pattern '^portal = aws_sessions$' -Quiet)) { throw 'no portal line in the config' }
+          $installed = Get-Content aws-portal\README.txt -TotalCount 1 # still in the block's folder
+          if ($installed -ne "AWS Portal $($env:GITHUB_REF_NAME -replace '^v', '')") { throw "installed $installed, not $env:GITHUB_REF_NAME" }
       - name: Uninstall block (Windows PowerShell 5.1, as pasted)
         if: runner.os == 'Windows'
         shell: powershell

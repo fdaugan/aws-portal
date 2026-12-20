@@ -252,10 +252,10 @@
           </div>
           <div class="code" role="tabpanel" id="panel-unix" aria-labelledby="tab-unix">
             <button class="copy" type="button">Copy</button>
-            <pre><code data-block="install-sh">cd &quot;$(mktemp -d)&quot;
-curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
-tar -xzf aws-portal.tar.gz
-aws-portal/install.sh</code></pre>
+            <pre><code data-block="install-sh">cd &quot;$(mktemp -d)&quot; &&
+curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz &&
+tar -xzf aws-portal.tar.gz &&
+sh aws-portal/install.sh</code></pre>
           </div>
           <div class="code" role="tabpanel" id="panel-win" aria-labelledby="tab-win" hidden>
             <button class="copy" type="button">Copy</button>
@@ -266,9 +266,9 @@ powershell -ExecutionPolicy Bypass -File aws-portal\install.ps1</code></pre>
           </div>
         </div>
         <p class="fine reveal">
-          Then start it with <code>aws portal</code>. Paste it again to upgrade; <code>--uninstall</code>
-          (<code>-Uninstall</code> on Windows) at the end of the last line takes it back out, keeping a copy of your config
-          from before.
+          Then start it with <code>aws portal</code>. Paste it again to upgrade. To take it back out, paste the
+          <a href="https://github.com/fdaugan/aws-portal#from-a-release">uninstall commands</a> from the README: they keep
+          a copy of your config from before.
         </p>
       </section>
     </main>
