@@ -45,8 +45,9 @@ export const SERVICE_ICON_FILES: Readonly<Record<string, string>> = {
 /** The largest icon kept; the largest 16-pixel SVG of the July 2026 package is 7 KB. */
 export const MAX_ICON_BYTES = 32768
 
-// An optional BOM, XML declaration and comments, then the svg element.
-const SVG_DOCUMENT = /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/
+// An optional BOM, XML declaration and comments, then the svg element. A comment's text can't run past "-->", so
+// back-to-back comments match one way only and a crafted file can't make the check take exponential time.
+const SVG_DOCUMENT = /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--(?:[^-]|-(?!->))*-->\s*)*<svg[\s>]/
 
 /** Whether `text` is an SVG document (it is only ever shown as an image, never put into the page as markup). */
 export function isSvgDocument(text: string): boolean {

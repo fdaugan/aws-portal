@@ -37,6 +37,12 @@ describe('service icons', () => {
     expect(isSvgDocument('<svgx>')).toBe(false)
   })
 
+  it('stays fast on a file of many comments and no svg element', () => {
+    const start = performance.now()
+    expect(isSvgDocument(`${'<!--a-->'.repeat(30)}<x>`)).toBe(false)
+    expect(performance.now() - start).toBeLessThan(100)
+  })
+
   it('reads the icons of the catalog from the package folder, wherever they are', async () => {
     const loaded = await readServiceIcons([
       iconFile('Icon-package_test/Architecture-Service-Icons_test/Arch_Storage/16/Arch_Amazon-Simple-Storage-Service_16.svg'),
