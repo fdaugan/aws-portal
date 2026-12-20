@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   RECOVERY_NOTICE_KEY,
   SETTINGS_KEY,
@@ -16,6 +16,7 @@ beforeEach(() => {
   localStorage.clear()
   setActivePinia(createPinia())
 })
+afterEach(() => vi.restoreAllMocks())
 
 describe('settings store', () => {
   it('tells the user when saved settings were unreadable, until dismissed', () => {
@@ -53,6 +54,34 @@ describe('settings store', () => {
     store.updateAccount(S, '111111111111', { alias: 'X' })
     await nextTick()
     expect(stored().sessions[S].accounts['111111111111']).toEqual({ alias: 'X' })
+  })
+
+  it('says so when a change cannot be saved, and saves again once it can', async () => {
+    const store = useSettingsStore()
+    const full = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    store.updateAccount(S, '111111111111', { alias: 'X' })
+    await nextTick()
+    expect(store.saveFailed).toBe(true)
+    full.mockRestore()
+    store.retrySave()
+    expect(store.saveFailed).toBe(false)
+    expect(stored().sessions[S].accounts['111111111111']).toEqual({ alias: 'X' })
+  })
+
+  it('clears the warning on the next change that is saved', async () => {
+    const store = useSettingsStore()
+    const full = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    store.updateAccount(S, '111111111111', { alias: 'X' })
+    await nextTick()
+    full.mockRestore()
+    store.updateAccount(S, '111111111111', { alias: 'Y' })
+    await nextTick()
+    expect(store.saveFailed).toBe(false)
+    expect(stored().sessions[S].accounts['111111111111']).toEqual({ alias: 'Y' })
   })
 
   it('removes a preference set to undefined', async () => {

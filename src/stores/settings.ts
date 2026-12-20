@@ -23,7 +23,17 @@ export const useSettingsStore = defineStore('settings', () => {
   const settings = ref<Settings>(loadSettings(localStorage))
   /** Set when saved settings were unreadable and replaced by defaults; their text is kept under `recovery.key`. */
   const recovery = ref(readRecoveryNotice(localStorage))
-  watch(settings, (value) => localStorage.setItem(SETTINGS_KEY, JSON.stringify(value)), { deep: true })
+  /** The last change could not be saved: browser storage full or unavailable. Cleared by the next save that works. */
+  const saveFailed = ref(false)
+  function save() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings.value))
+      saveFailed.value = false
+    } catch {
+      saveFailed.value = true
+    }
+  }
+  watch(settings, save, { deep: true })
   // Another tab saved: adopt its settings, or this tab's next save would overwrite them with a stale copy.
   window.addEventListener('storage', (event) => {
     if (event.key !== SETTINGS_KEY || event.newValue === null) return
@@ -110,6 +120,8 @@ export const useSettingsStore = defineStore('settings', () => {
     setOrgPaths,
     exportJson,
     importJson,
+    saveFailed,
+    retrySave: save,
     recovery,
     recoveredText: () => (recovery.value ? localStorage.getItem(recovery.value.key) ?? '' : ''),
     dismissRecovery: () => {

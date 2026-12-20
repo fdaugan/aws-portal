@@ -389,7 +389,8 @@ exposure.
 - **Browser `localStorage`**, under the key `aws-sessions:settings` for the origin `http://127.0.0.1:47820`:
   favorites, recents, names, colors, icons, defaults, the chosen session, the OU reader choice, the OU paths and
   the account lists read. The AWS icons, once downloaded, are under their own key, `aws-sessions:service-icons`
-  (about 0.9 MB).
+  (about 0.9 MB). If the browser can't store a change (its storage for the page full or unavailable), the page
+  says so at once, with a button to download the settings.
   Storage is per origin, so a different port or host (including `localhost`, which is
   redirected, and the dev server on 47821) starts empty. Use **Settings → Backup → Export / Import** to move
   settings. Nothing about your settings is stored on the server. If the stored settings cannot be read (corrupt,

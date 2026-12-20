@@ -15,6 +15,7 @@ import PageHeader from './components/PageHeader.vue'
 import RecentList from './components/RecentList.vue'
 import SessionNotices from './components/SessionNotices.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
+import SettingsSaveAlert from './components/SettingsSaveAlert.vue'
 import { useAccountViews } from './composables/useAccountViews.ts'
 import type { AccountView } from './domain/listing.ts'
 import { useNotify } from './composables/useNotify.ts'
@@ -62,6 +63,7 @@ onMounted(() => aws.init())
         <AwsFlashbar />
         <v-container fluid class="aws-content">
           <PageHeader class="mb-6" />
+          <SettingsSaveAlert />
           <v-alert
             v-if="settings.recovery"
             type="warning"
