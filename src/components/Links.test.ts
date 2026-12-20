@@ -120,7 +120,7 @@ describe('links', () => {
     settings.updateAccount(ACME_ID, '111111111111', { links: [LOGS, { label: 'Models', service: 'sagemaker/home' }] })
     await settle()
     expect(el.querySelector('.account-row__link img')).toBeNull()
-    useServiceIconsStore().replace({ source: 'p', icons: { cloudwatch: ICON_SVG } })
+    useServiceIconsStore().replace({ source: 'p', icons: { 'Arch_Amazon-CloudWatch_16.svg': ICON_SVG } })
     await settle()
     const [logs, models] = el.querySelectorAll<HTMLElement>('.account-row .account-row__link')
     const img = logs!.querySelector('img')!
@@ -135,7 +135,7 @@ describe('links', () => {
     const { el, unmount } = mount(FavoritesBar)
     const { settings } = twoSessions()
     settings.updateAccount(ACME_ID, '111111111111', { links: [LOGS], favorite: true })
-    useServiceIconsStore().replace({ source: 'p', icons: { cloudwatch: ICON_SVG } })
+    useServiceIconsStore().replace({ source: 'p', icons: { 'Arch_Amazon-CloudWatch_16.svg': ICON_SVG } })
     await settle()
     expect(el.querySelector('.favorite .account-row__link img')).not.toBeNull()
     unmount()

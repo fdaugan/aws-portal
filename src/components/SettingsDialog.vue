@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { api } from '../api/client.ts'
 import { useNotify } from '../composables/useNotify.ts'
 import { backupFileName, downloadText } from '../domain/backup.ts'
 import { needsManualReaderPick } from '../domain/org.ts'
-import { readServiceIcons } from '../domain/service-icons.ts'
+import { type LoadedIcons, readAwsIcons } from '../domain/service-icons.ts'
 import type { GlobalSettings, OrgReaderSource, VisualMode } from '../domain/settings-schema.ts'
 import { useAwsStore } from '../stores/aws.ts'
 import { useServiceIconsStore } from '../stores/service-icons.ts'
@@ -80,20 +81,45 @@ function confirmImport() {
   }
 }
 
-/** Service icons are read from the user's own copy of AWS's icon package, right away; they are not a setting. */
+/**
+ * AWS's icons are the user's own copy, downloaded by the local server from AWS's site or read from a folder of the
+ * unzipped package; they are kept right away, and are not a setting.
+ */
 const serviceIcons = useServiceIconsStore()
 const folderInput = ref<HTMLInputElement>()
+const downloading = ref(false)
+const iconsStatus = computed(() => {
+  const n = serviceIcons.count
+  return `${n} AWS icon${n === 1 ? '' : 's'} (${serviceIcons.serviceCount} of ${serviceIcons.serviceTotal} services), from ${serviceIcons.source ?? 'the chosen folder'}`
+})
+
+/** Keeps the icons and says how many; says why when they can't be kept, keeping the ones before. */
+function keepIcons(loaded: LoadedIcons, done: string) {
+  const n = Object.keys(loaded.icons).length
+  serviceIcons.replace(loaded)
+  notify(`${n} AWS icon${n === 1 ? '' : 's'} ${done}`, 'success')
+}
+
+async function downloadIcons() {
+  downloading.value = true
+  try {
+    keepIcons(await api.awsIcons(), 'downloaded')
+  } catch (e) {
+    notify((e as Error).message, 'error')
+  } finally {
+    downloading.value = false
+  }
+}
+
 async function chooseIconFolder(event: Event) {
   const input = event.target as HTMLInputElement
   try {
-    const loaded = await readServiceIcons(input.files ?? [])
-    const found = Object.keys(loaded.icons).length
-    if (!found) {
-      notify(`No AWS service icons in ${loaded.source ?? 'this folder'}. Choose the folder of AWS's icon package, unzipped.`, 'error')
+    const loaded = await readAwsIcons(input.files ?? [])
+    if (!Object.keys(loaded.icons).length) {
+      notify(`No AWS icons in ${loaded.source ?? 'this folder'}. Choose the folder of AWS's icon package, unzipped.`, 'error')
       return
     }
-    serviceIcons.replace(loaded)
-    notify(`${found} of ${serviceIcons.total} service icons loaded`, 'success')
+    keepIcons(loaded, 'loaded')
   } catch (e) {
     notify((e as Error).message, 'error')
   } finally {
@@ -134,19 +160,20 @@ const VISUAL_MODE_LABELS: [VisualMode, string][] = [
     <section class="aws-section">
       <h3 class="aws-h3">Service icons</h3>
       <p class="text-text-body-secondary mb-3">
-        Show the AWS icon of each link's service. The icons are AWS's and don't come with this app: download the icon
-        package from
+        Show the AWS icon of each link's service, and pick AWS icons for accounts. The icons are AWS's
         <a href="https://aws.amazon.com/architecture/icons/" target="_blank" rel="noopener noreferrer" class="aws-link"
-          >AWS Architecture Icons</a
-        >, unzip it, then choose its folder. This acts right away.
+          >Architecture Icons</a
+        >
+        and don't come with this app: the local server downloads them from AWS's site in one click, or choose the
+        folder of the package, downloaded and unzipped. This acts right away.
       </p>
-      <p v-if="serviceIcons.count" class="mb-3">
-        {{ serviceIcons.count }} of {{ serviceIcons.total }} service icons, from
-        {{ serviceIcons.source ?? 'the chosen folder' }}
-      </p>
-      <div class="d-flex ga-2">
-        <v-btn prepend-icon="folder" @click="folderInput?.click()">Choose the icon package folder</v-btn>
-        <v-btn v-if="serviceIcons.count" @click="serviceIcons.remove()">Remove</v-btn>
+      <p v-if="serviceIcons.count" class="mb-3">{{ iconsStatus }}</p>
+      <div class="d-flex flex-wrap ga-2">
+        <v-btn variant="flat" color="button-primary" prepend-icon="download" :loading="downloading" @click="downloadIcons">
+          Download from AWS
+        </v-btn>
+        <v-btn prepend-icon="folder" :disabled="downloading" @click="folderInput?.click()">Choose a folder</v-btn>
+        <v-btn v-if="serviceIcons.count" :disabled="downloading" @click="serviceIcons.remove()">Remove</v-btn>
         <input ref="folderInput" type="file" webkitdirectory multiple hidden @change="chooseIconFolder" />
       </div>
     </section>

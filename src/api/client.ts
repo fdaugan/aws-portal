@@ -2,6 +2,7 @@ import {
   ACCESS_KEY_HEADER,
   type AccountWithRoles,
   type ApiErrorBody,
+  type AwsIconPackage,
   type ConfigProfile,
   type ConsoleRequest,
   type ConsoleResponse,
@@ -47,6 +48,8 @@ export interface Api {
   /** The profiles of the AWS config: names, and the session, account and role of SSO ones. */
   profiles(): Promise<ConfigProfile[]>
   unlock(secret: string): Promise<void>
+  /** Has the local server download AWS's icon package from AWS's site, and answers its 16-pixel icons. */
+  awsIcons(): Promise<AwsIconPackage>
 }
 
 export function createApi(
@@ -136,6 +139,7 @@ export function createApi(
       await request('/api/unlock', { secret })
       keys.set(secret)
     },
+    awsIcons: () => request('/api/aws-icons', {}),
   }
 }
 

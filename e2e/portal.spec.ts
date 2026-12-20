@@ -77,6 +77,22 @@ test('applies settings on Save only', async ({ app: page }) => {
   await expect(page.locator('.v-theme--dark.v-application')).toHaveCount(1)
 })
 
+test('downloads the AWS icons, then shows them on links', async ({ app: page }) => {
+  // The fake server answers made-up icons and makes no network call.
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Download from AWS' }).click()
+  await expect(page.getByText(/\d+ AWS icons \(\d+ of \d+ services\), from Icon-package_fake/)).toBeVisible()
+  await page.locator('.aws-modal__footer').getByRole('button', { name: 'Close' }).click()
+
+  const row = page.locator('.account-row').filter({ hasText: 'shop-dev' })
+  await row.getByRole('button', { name: 'Edit' }).click()
+  await page.getByRole('button', { name: 'Add link' }).click()
+  await page.getByLabel('Link label').fill('Logs')
+  await page.getByLabel('Link page').fill('https://eu-west-3.console.aws.amazon.com/cloudwatch/home?region=eu-west-3#logsV2:log-groups')
+  await page.locator('.aws-modal__footer').getByRole('button', { name: 'Save' }).click()
+  await expect(row.locator('.account-row__link').filter({ hasText: 'Logs' }).locator('img')).toHaveAttribute('src', /^data:image\/svg\+xml/)
+})
+
 test('loads service icons from a folder, then shows them on links', async ({ app: page }, testInfo) => {
   // A made-up icon in a folder shaped like AWS's icon package: none of AWS's files are in this repository.
   const folder = testInfo.outputPath('Icon-package_e2e')
@@ -87,7 +103,7 @@ test('loads service icons from a folder, then shows them on links', async ({ app
   )
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.locator('input[webkitdirectory]').setInputFiles(folder)
-  await expect(page.getByText(/1 of \d+ service icons, from Icon-package_e2e/)).toBeVisible()
+  await expect(page.getByText(/1 AWS icon \(1 of \d+ services\), from Icon-package_e2e/)).toBeVisible()
   await page.locator('.aws-modal__footer').getByRole('button', { name: 'Close' }).click()
 
   const row = page.locator('.account-row').filter({ hasText: 'shop-dev' })

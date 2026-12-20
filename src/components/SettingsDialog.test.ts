@@ -1,11 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SERVICES } from '../../shared/services.ts'
+import { ApiError } from '../api/client.ts'
 import { useNotify } from '../composables/useNotify.ts'
 import { SERVICE_ICONS_KEY, useServiceIconsStore } from '../stores/service-icons.ts'
 import { useSettingsStore } from '../stores/settings.ts'
 import { ICON_SVG, iconFile } from '../test-utils/icons.ts'
 import { mount, settle } from '../test-utils/mount.ts'
 import SettingsDialog from './SettingsDialog.vue'
+
+const mockApi = vi.hoisted(() => ({ awsIcons: vi.fn() }))
+vi.mock('../api/client.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../api/client.ts')>()),
+  api: mockApi,
+}))
+const S3 = 'Arch_Amazon-Simple-Storage-Service_16.svg'
 
 describe('SettingsDialog', () => {
   // happy-dom has no visualViewport, which Vuetify's overlays read to position themselves.
@@ -17,6 +25,8 @@ describe('SettingsDialog', () => {
   })
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    mockApi.awsIcons.mockReset()
     localStorage.clear()
     document.body.innerHTML = ''
   })
@@ -136,7 +146,7 @@ describe('SettingsDialog', () => {
     await chooseFolder([iconFile('Icon-package_test/Arch_Storage/16/Arch_Amazon-Simple-Storage-Service_16.svg')])
     const icons = useServiceIconsStore()
     expect(icons.count).toBe(1)
-    expect(sectionText('Service icons')).toContain(`1 of ${SERVICES.length} service icons, from Icon-package_test`)
+    expect(sectionText('Service icons')).toContain(`1 AWS icon (1 of ${SERVICES.length} services), from Icon-package_test`)
     expect(sectionText('Service icons')).toContain('right away')
     button('Remove').click()
     await settle()
@@ -149,10 +159,53 @@ describe('SettingsDialog', () => {
     const { unmount } = mount(SettingsDialog, { modelValue: true })
     await settle()
     const icons = useServiceIconsStore()
-    icons.replace({ source: 'Icon-package_test', icons: { s3: ICON_SVG } })
+    icons.replace({ source: 'Icon-package_test', icons: { [S3]: ICON_SVG } })
     await chooseFolder([iconFile('Downloads/photo.png', 'x')])
     expect([icons.count, icons.source]).toEqual([1, 'Icon-package_test'])
-    expect(useNotify().notices.value[0]).toMatchObject({ type: 'error', text: expect.stringContaining('No AWS service icons in Downloads') })
+    expect(useNotify().notices.value[0]).toMatchObject({ type: 'error', text: expect.stringContaining('No AWS icons in Downloads') })
+    unmount()
+  })
+
+  async function download() {
+    button('Download from AWS').click()
+    await new Promise((r) => setTimeout(r, 20))
+    await settle()
+  }
+
+  it('downloads the AWS icons with one click', async () => {
+    mockApi.awsIcons.mockResolvedValue({ source: 'Icon-package_test', icons: { [S3]: ICON_SVG, 'Arch_Amazon-FSx_16.svg': ICON_SVG } })
+    const { unmount } = mount(SettingsDialog, { modelValue: true })
+    await settle()
+    await download()
+    expect(mockApi.awsIcons).toHaveBeenCalledTimes(1)
+    expect(useServiceIconsStore().count).toBe(2)
+    expect(sectionText('Service icons')).toContain(`2 AWS icons (1 of ${SERVICES.length} services), from Icon-package_test`)
+    expect(useNotify().notices.value[0]).toMatchObject({ type: 'success', text: '2 AWS icons downloaded' })
+    unmount()
+  })
+
+  it('says why a download failed, and keeps the icons it had', async () => {
+    mockApi.awsIcons.mockRejectedValue(new ApiError(502, 'AWS_ERROR', "AWS's icons page answered HTTP 500"))
+    const { unmount } = mount(SettingsDialog, { modelValue: true })
+    await settle()
+    const icons = useServiceIconsStore()
+    icons.replace({ source: 'Icon-package_test', icons: { [S3]: ICON_SVG } })
+    await download()
+    expect(icons.count).toBe(1)
+    expect(useNotify().notices.value[0]).toMatchObject({ type: 'error', text: "AWS's icons page answered HTTP 500" })
+    unmount()
+  })
+
+  it('says so when the browser cannot keep the downloaded icons', async () => {
+    mockApi.awsIcons.mockResolvedValue({ source: 'Icon-package_test', icons: { [S3]: ICON_SVG } })
+    const { unmount } = mount(SettingsDialog, { modelValue: true })
+    await settle()
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await download()
+    expect(useServiceIconsStore().count).toBe(0)
+    expect(useNotify().notices.value[0]).toMatchObject({ type: 'error', text: expect.stringContaining('browser storage is full') })
     unmount()
   })
 })

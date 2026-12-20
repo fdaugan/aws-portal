@@ -2,7 +2,7 @@ import { findService, SERVICES, type ServiceEntry } from '../../shared/services.
 
 /**
  * The icon of each catalog service, by its file name in AWS's Architecture Icons package (the 16-pixel SVG). The
- * icons are AWS's and don't come with this app: each user reads them from their own copy of the package. Billing and
+ * icons are AWS's and don't come with this app: each user downloads their own copy of the package. Billing and
  * Cost Management has no service icon there; it gets the Cloud Financial Management category icon.
  */
 export const SERVICE_ICON_FILES: Readonly<Record<string, string>> = {
@@ -68,16 +68,32 @@ export function serviceOfLink(service: string): ServiceEntry | undefined {
   return start ? SERVICES.find((s) => pathStart(s.path) === start) : undefined
 }
 
-/** Icons read from a folder: the folder's name, and the SVG text of each service found, by service id. */
+/** Icons read from a folder or downloaded: the package's name, and each icon's SVG text by its file name. */
 export interface LoadedIcons {
   source?: string
   icons: Record<string, string>
 }
 
-const SERVICE_OF_FILE = new Map(Object.entries(SERVICE_ICON_FILES).map(([id, name]) => [name, id]))
+const AWS_ICON_FILE = /^Arch(-Category)?_[A-Za-z0-9&_-]+_16\.svg$/
 
-/** The icons of the catalog services among the files of a picked folder, wherever they are in it; the first file wins. */
-export async function readServiceIcons(files: Iterable<File>): Promise<LoadedIcons> {
+/** Whether a file name is that of a 16-pixel service or category icon of AWS's package. */
+export function isAwsIconFile(name: string): boolean {
+  return AWS_ICON_FILE.test(name)
+}
+
+/** An icon's readable name, from its file name: `Arch-Category_Cloud-Financial-Management_16.svg` → `Cloud Financial Management (category)`. */
+export function awsIconLabel(fileName: string): string {
+  const category = fileName.startsWith('Arch-Category_')
+  const name = fileName
+    .replace(/^Arch(-Category)?_/, '')
+    .replace(/_16\.svg$/, '')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+  return category ? `${name} (category)` : name
+}
+
+/** The AWS icons among the files of a picked folder, wherever they are in it; the first file of a name wins. */
+export async function readAwsIcons(files: Iterable<File>): Promise<LoadedIcons> {
   const icons: Record<string, string> = {}
   let source: string | undefined
   let first = true
@@ -86,10 +102,9 @@ export async function readServiceIcons(files: Iterable<File>): Promise<LoadedIco
       source = file.webkitRelativePath.split('/')[0] || undefined
       first = false
     }
-    const id = SERVICE_OF_FILE.get(file.name)
-    if (!id || id in icons || file.size > MAX_ICON_BYTES) continue
+    if (!isAwsIconFile(file.name) || Object.hasOwn(icons, file.name) || file.size > MAX_ICON_BYTES) continue
     const text = await file.text()
-    if (isSvgDocument(text)) icons[id] = text
+    if (isSvgDocument(text)) icons[file.name] = text
   }
   return { ...(source ? { source } : {}), icons }
 }

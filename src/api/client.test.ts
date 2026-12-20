@@ -45,6 +45,16 @@ describe('createApi', () => {
     expect(JSON.parse(String(init?.body))).toEqual(req)
   })
 
+  it('downloads the AWS icons through the local server', async () => {
+    const icons = { source: 'Icon-package_test', icons: { 'Arch_AWS-Lambda_16.svg': '<svg></svg>' } }
+    const fetchFn = vi.fn(async (_url: string, _init?: RequestInit) => json(200, icons))
+    const api = createApi(fetchFn as unknown as typeof fetch, { get: () => 'K', set: vi.fn() })
+    await expect(api.awsIcons()).resolves.toEqual(icons)
+    const [url, init] = fetchFn.mock.calls[0]
+    expect([url, init?.method, JSON.parse(String(init?.body))]).toEqual(['/api/aws-icons', 'POST', {}])
+    expect(new Headers(init?.headers).get(ACCESS_KEY_HEADER)).toBe('K')
+  })
+
   it('accepts empty success responses', async () => {
     const api = createApi(vi.fn(async () => new Response(null, { status: 204 })))
     await expect(api.unlock('secret')).resolves.toBeUndefined()

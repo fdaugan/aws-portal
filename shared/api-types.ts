@@ -85,6 +85,11 @@ export type OrgPathsRequest = RoleRequest
 export interface WhoamiResult {
   userName: string
 }
+/** AWS's icon package, as the local server downloaded it: its name, and each 16-pixel icon's SVG text by file name. */
+export interface AwsIconPackage {
+  source: string
+  icons: Record<string, string>
+}
 export type OrgPaths = Record<string, string> // accountId -> "Root/Prod/Data"
 /** How far the walk of the organization is: OUs read (the root included), OUs found but not read yet, accounts placed. */
 export interface OrgPathsProgress {
