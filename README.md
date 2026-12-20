@@ -436,7 +436,7 @@ Playwright.
 | `npm test` | Tests of the web app, then of the server (`npm run test:py`, any Python 3.10 or later). |
 | `npm run test:e2e` | Browser tests (Playwright, in `e2e/`): builds the web app, starts the server in fake mode on port 47840 with its own secret and config, and drives Chromium. The tests never reach the internet: opened tabs are recorded, not loaded. Once: `npx playwright install chromium`. |
 | `npm run typecheck` | Type checks for the web app, the build scripts and the browser tests. |
-| `npm run package` | The release archive, `release/aws-portal-<version>.tar.gz`: the server with the built web app inside it, the installers and the licenses of what the web app bundles. |
+| `npm run package` | The release archive, `release/aws-portal.tar.gz`: the server with the built web app inside it, the installers and the licenses of what the web app bundles. |
 | `npm run site:capture` | Records the screens of the project page (`site/`) from the fake mode, with Playwright: `site/assets/shots/` and the position of what the tour points at, in `site/assets/shots.js`. Preview the page with `python3 -m http.server -d site`. |
 
 **Continuous integration.** GitHub Actions (`.github/workflows/ci.yml`) runs the type checks and all the tests on

@@ -1,6 +1,8 @@
 /**
- * Builds the release archive, release/aws-portal-<version>.tar.gz, which needs nothing but the AWS CLI v2.
- * Inside, aws-portal-<version>/ holds install.sh and install.ps1, the aws_sessions package carrying the built web app in
+ * Builds the release archive, release/aws-portal.tar.gz, which needs nothing but the AWS CLI v2. Its name has no
+ * version, so https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz is always the latest
+ * one, as the README's install commands expect; the version is on the first line of its README.txt.
+ * Inside, aws-portal/ holds install.sh and install.ps1, the aws_sessions package carrying the built web app in
  * its web/ folder, and the licenses of what the web app bundles.
  *
  * Usage: npm run package (which builds the web app first).
@@ -12,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
-const name = `aws-portal-${version}`
+const name = 'aws-portal'
 const out = join(root, 'release')
 const stage = join(out, name)
 const archive = join(out, `${name}.tar.gz`)

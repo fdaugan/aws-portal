@@ -46,6 +46,15 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests
         run: npm run test:e2e
+      - name: Release archive
+        run: |
+          npm run package
+          LISTING="$RUNNER_TEMP/listing.txt"
+          tar -tzf release/aws-portal.tar.gz > "$LISTING"
+          grep -qx 'aws-portal/install.sh' "$LISTING"
+          grep -qx 'aws-portal/install.ps1' "$LISTING"
+          grep -qx 'aws-portal/aws_sessions/web/index.html' "$LISTING"
+          if grep -v '^aws-portal/' "$LISTING"; then echo "::error::entries outside aws-portal/"; exit 1; fi
       - uses: actions/upload-artifact@v5
         if: failure()
         with:
@@ -106,4 +115,4 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/aws-portal-*.tar.gz --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" release/aws-portal.tar.gz --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
