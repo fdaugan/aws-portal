@@ -22,7 +22,13 @@ const wait = async () => {
 }
 const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('button')]
 const byText = (text: string) => buttons().find((b) => b.textContent?.trim() === text)!
-const byTitle = (title: string) => buttons().find((b) => b.getAttribute('title') === title)
+const byLabel = (label: string) => buttons().find((b) => b.getAttribute('aria-label') === label)
+async function hover(el: HTMLElement) {
+  el.dispatchEvent(new Event('mouseenter'))
+  await new Promise((r) => setTimeout(r, 50))
+  await settle()
+  return [...document.querySelectorAll('.v-tooltip.v-overlay--active')].map((t) => t.textContent).join(' ')
+}
 const dialogText = () => document.querySelector('.aws-modal')?.textContent ?? ''
 
 describe('IconPicker', () => {
@@ -46,14 +52,14 @@ describe('IconPicker', () => {
     byText('Choose icon').click()
     await wait()
     expect(byText('AWS').getAttribute('aria-pressed')).toBe('true')
-    expect(byTitle('Amazon Simple Storage Service')).toBeDefined()
-    expect(byTitle('Storage (category)')).toBeDefined()
+    expect(byLabel('Amazon Simple Storage Service')).toBeDefined()
+    expect(byLabel('Storage (category)')).toBeDefined()
     const search = document.querySelector<HTMLInputElement>('input[aria-label="Search icons"]')!
     search.value = 'simple'
     search.dispatchEvent(new Event('input'))
     await wait()
-    expect(byTitle('Storage (category)')).toBeUndefined()
-    byTitle('Amazon Simple Storage Service')!.click()
+    expect(byLabel('Storage (category)')).toBeUndefined()
+    byLabel('Amazon Simple Storage Service')!.click()
     await settle()
     expect(picked).toHaveBeenCalledWith(`aws:${S3}`)
     unmount()
@@ -66,7 +72,7 @@ describe('IconPicker', () => {
     byText('Choose icon').click()
     await wait()
     expect(byText('Material').getAttribute('aria-pressed')).toBe('true')
-    byTitle('cart')!.click()
+    byLabel('cart')!.click()
     await settle()
     expect(picked).toHaveBeenCalledWith('mdi-cart')
     byText('Choose icon').click()
@@ -75,6 +81,35 @@ describe('IconPicker', () => {
     await wait()
     expect(dialogText()).toContain('Settings → Service icons')
     unmount()
+  })
+
+  it('names each icon in a tooltip', async () => {
+    const { unmount } = mount(IconPicker, {}, withIcons({ [S3]: ICON_SVG }))
+    await settle()
+    byText('Choose icon').click()
+    await wait()
+    expect(await hover(byLabel('Amazon Simple Storage Service')!)).toContain('Amazon Simple Storage Service')
+    byText('Material').click()
+    await wait()
+    expect(await hover(byLabel('cart')!)).toContain('cart')
+    expect(byLabel('cart')!.querySelector('.v-icon')?.className).toContain('mdi-cart')
+    unmount()
+  })
+
+  it('explains each icon set in a tooltip', async () => {
+    const { unmount } = mount(IconPicker, {}, withIcons({ [S3]: ICON_SVG }))
+    await settle()
+    byText('Choose icon').click()
+    await wait()
+    expect(await hover(byText('AWS'))).toContain("AWS's Architecture Icons, from Settings → Service icons")
+    unmount()
+    document.body.innerHTML = ''
+    const again = mount(IconPicker, {}, withIcons({ [S3]: ICON_SVG }))
+    await settle()
+    byText('Choose icon').click()
+    await wait()
+    expect(await hover(byText('Material'))).toContain('Material Design Icons')
+    again.unmount()
   })
 
   it('shows the chosen AWS icon in its preview', async () => {

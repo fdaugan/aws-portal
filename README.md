@@ -86,8 +86,8 @@ move them.
 - A display name, a color and an icon for each account, and a default region and service on top of a global
   default.
 - Temporary access keys, as environment variables or in the credentials-file format.
-- The official AWS icons, downloaded from AWS with one click (Settings → Service icons): on each link's service, and
-  to pick as an account's icon.
+- The official AWS icons, downloaded from AWS with one click (Settings → Service icons): on each link's service and
+  in the service lists, and to pick as an account's icon.
 - The AWS console's current, compact style: a light top bar, a toolbar with the side-panel button and the
   breadcrumbs, and the console's type, icons, buttons, fields, dialogs and messages (AWS's open-source Cloudscape
   design system).
@@ -259,10 +259,11 @@ It covers the same accounts as the list, so every session in **All sessions**.
   (Settings), else the only one. Otherwise the roles are shown; click one. The arrow before an account always
   shows its roles, each with an **Access keys** link for temporary access keys.
 - **Region and service**: the account's own defaults (pencil icon) win over the global ones (Settings). A service
-  can be picked from the list or typed as a console path, for example `cloudwatch/home#dashboards`.
-- **Links**: console pages saved on an account (pencil icon → Links): a label, then a service (`s3`), a console
-  path (`cloudwatch/home#dashboards`) or a console URL copied from the address bar, which is turned into its path
-  and region. A link can have its own region and role; otherwise it uses the account's default region and
+  can be picked from the list or typed as a console path, for example `cloudwatch/home#dashboards`. Once the AWS
+  icons are downloaded, the service lists show each service's icon.
+- **Links**: console pages saved on an account (pencil icon → Links): a label, then a service picked from the
+  suggestions as you type, a console path (`cloudwatch/home#dashboards`) or a console URL copied from the address
+  bar, which is turned into its path and region. A link can have its own region and role; otherwise it uses the account's default region and
   one-click role. Links show under the account's name and on its favorite card; when no role applies, a click
   lists the account's roles to open the page with.
 - **Service icons**: links can show the official icon of their AWS service. The icons are AWS's

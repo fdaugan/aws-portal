@@ -1063,6 +1063,20 @@ button.aws-link {
 .aws-avatar--plain .v-icon {
   color: #ffffff;
 }
+/* A service's AWS icon, in the service fields and their lists. */
+.service-icon {
+  flex: none;
+  border-radius: 2px;
+}
+.service-icon--list {
+  margin-inline-end: 12px;
+}
+.service-icon--empty {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+}
+
 /* An AWS icon is its own colored square: it fills the avatar, with the avatar's corners. */
 .aws-avatar--aws img,
 .icon-picker__preview {

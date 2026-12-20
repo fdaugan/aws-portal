@@ -62,6 +62,27 @@ describe('links', () => {
     dialog.unmount()
   })
 
+  it("suggest the services of the catalog, with their icons, for a link's page", async () => {
+    const { settings, dialog } = editDialog()
+    useServiceIconsStore().replace({ source: 'p', icons: { 'Arch_Amazon-DynamoDB_16.svg': ICON_SVG } })
+    await settle()
+    button('Add link').click()
+    await settle()
+    await type('input[aria-label="Link label"]', 'Tables')
+    document.querySelector<HTMLInputElement>('input[aria-label="Link page"]')!.focus()
+    await type('input[aria-label="Link page"]', 'dyn')
+    await new Promise((r) => setTimeout(r, 30))
+    await settle()
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent?.trim() === 'DynamoDB')!
+    expect(option.querySelector('img')?.getAttribute('src')).toBe(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICON_SVG)}`)
+    option.click()
+    await settle()
+    button('Save').click()
+    await settle()
+    expect(settings.accountPrefs(ACME_ID, '111111111111').links).toEqual([{ label: 'Tables', service: 'dynamodb' }])
+    dialog.unmount()
+  })
+
   it('are not saved while one is unusable, and the dialog says why', async () => {
     const { settings, dialog } = editDialog()
     await settle()

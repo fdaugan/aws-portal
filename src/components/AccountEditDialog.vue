@@ -12,6 +12,7 @@ import AwsFormField from './aws/AwsFormField.vue'
 import AwsModal from './aws/AwsModal.vue'
 import IconPicker from './IconPicker.vue'
 import RegionSelect from './RegionSelect.vue'
+import ServiceCombobox from './ServiceCombobox.vue'
 import ServiceSelect from './ServiceSelect.vue'
 
 const props = defineProps<{ target?: { sessionId: SessionId; view: AccountView } }>()
@@ -145,7 +146,13 @@ function save() {
         <div v-for="(link, i) in form.links" :key="i" class="account-edit__link" :class="{ 'account-edit__link--error': linkErrors.includes(i) }">
           <div class="d-flex ga-2">
             <v-text-field v-model="link.label" aria-label="Link label" placeholder="Label" hide-details class="account-edit__link-label" />
-            <v-text-field v-model="link.service" aria-label="Link page" placeholder="Service, console path or console URL" hide-details />
+            <ServiceCombobox
+              :model-value="link.service"
+              aria-label="Link page"
+              placeholder="Service, console path or console URL"
+              hide-details
+              @update:model-value="(v) => (link.service = v ?? '')"
+            />
           </div>
           <div class="d-flex ga-2 align-center mt-2">
             <v-autocomplete

@@ -15,9 +15,9 @@ const query = ref('')
 const names = ref<string[]>([])
 const loading = ref(false)
 const PER_ROW = 8
-const TABS: [Tab, string][] = [
-  ['aws', 'AWS'],
-  ['material', 'Material'],
+const TABS: [Tab, string, string][] = [
+  ['aws', 'AWS', "AWS's Architecture Icons, from Settings → Service icons. The icon fills the account's avatar."],
+  ['material', 'Material', "Material Design Icons, drawn on the account's color."],
 ]
 
 // AWS's icons first, when this browser has them.
@@ -72,8 +72,9 @@ function pick(value: string) {
     <v-btn v-if="model" variant="text" @click="model = undefined">No icon</v-btn>
     <AwsModal v-model="open" title="Choose an icon">
       <v-btn-toggle :model-value="tab" mandatory aria-label="Icon set" class="mb-3" @update:model-value="(v: Tab) => (tab = v)">
-        <v-btn v-for="[value, text] in TABS" :key="value" :value="value" :aria-pressed="tab === value" size="small">
+        <v-btn v-for="[value, text, help] in TABS" :key="value" :value="value" :aria-pressed="tab === value" size="small">
           {{ text }}
+          <v-tooltip activator="parent" location="top" max-width="320" :text="help" />
         </v-btn>
       </v-btn-toggle>
       <v-text-field v-model="query" :placeholder="placeholder" prepend-inner-icon="search" autofocus aria-label="Search icons" class="mb-3" />
@@ -89,11 +90,12 @@ function pick(value: string) {
                   v-for="icon in row"
                   :key="icon.name"
                   icon
-                  :title="icon.label"
+                  :aria-label="icon.label"
                   :variant="model === `${AWS_ICON_PREFIX}${icon.name}` ? 'tonal' : 'text'"
                   @click="pick(`${AWS_ICON_PREFIX}${icon.name}`)"
                 >
                   <img :src="icons.urlOf(icon.name)" alt="" width="24" height="24" />
+                  <v-tooltip activator="parent" location="top" :text="icon.label" />
                 </v-btn>
               </div>
             </template>
@@ -106,15 +108,18 @@ function pick(value: string) {
         <v-virtual-scroll v-else :items="materialRows" height="360" item-height="56">
           <template #default="{ item: row }">
             <div class="d-flex">
-              <v-btn
-                v-for="name in row"
-                :key="name"
-                :icon="`mdi-${name}`"
-                :title="name"
-                :color="model === `mdi-${name}` ? 'primary' : undefined"
-                variant="text"
-                @click="pick(`mdi-${name}`)"
-              />
+              <v-tooltip v-for="name in row" :key="name" location="top" :text="name">
+                <template #activator="{ props: tip }">
+                  <v-btn
+                    v-bind="tip"
+                    :icon="`mdi-${name}`"
+                    :aria-label="name"
+                    :color="model === `mdi-${name}` ? 'primary' : undefined"
+                    variant="text"
+                    @click="pick(`mdi-${name}`)"
+                  />
+                </template>
+              </v-tooltip>
             </div>
           </template>
         </v-virtual-scroll>

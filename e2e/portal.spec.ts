@@ -103,7 +103,7 @@ test('gives an account an AWS icon', async ({ app: page }) => {
   await row.getByRole('button', { name: 'Edit' }).click()
   await page.getByRole('button', { name: 'Choose icon' }).click()
   await page.getByLabel('Search icons').fill('simple storage')
-  await page.getByTitle('Amazon Simple Storage Service').click()
+  await page.getByRole('button', { name: 'Amazon Simple Storage Service' }).click()
   await page.locator('.aws-modal__footer').getByRole('button', { name: 'Save' }).click()
   await expect(row.locator('.aws-avatar img')).toHaveAttribute('src', /^data:image\/svg\+xml/)
 })
