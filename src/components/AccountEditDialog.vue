@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { SessionId } from '../../shared/api-types.ts'
-import { REGIONS } from '../../shared/regions.ts'
+import { REGIONS, regionTitle } from '../../shared/regions.ts'
 import type { AccountView } from '../domain/listing.ts'
 import type { AccountPrefs } from '../domain/settings-schema.ts'
 import { normalizeLink, type AccountLink } from '../domain/links.ts'
@@ -58,7 +58,7 @@ watch(
   { immediate: true },
 )
 
-const regionItems = REGIONS.map((r) => ({ title: `${r.id} — ${r.label}`, value: r.id }))
+const regionItems = REGIONS.map((r) => ({ title: regionTitle(r), value: r.id }))
 function removeLink(i: number) {
   form.value.links.splice(i, 1)
   linkErrors.value = []

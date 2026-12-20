@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { REGIONS } from '../../shared/regions.ts'
+import { REGIONS, regionTitle } from '../../shared/regions.ts'
 import AwsFormField from './aws/AwsFormField.vue'
 
 const model = defineModel<string | undefined>()
 defineProps<{ label: string; hint?: string }>()
-const items = REGIONS.map((r) => ({ title: `${r.id} — ${r.label}`, value: r.id }))
+const items = REGIONS.map((r) => ({ title: regionTitle(r), value: r.id }))
 </script>
 
 <template>
