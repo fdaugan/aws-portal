@@ -3,8 +3,10 @@
 import http.server
 import io
 import re
+import struct
 import threading
 import time
+import tracemalloc
 import unittest
 import zipfile
 from unittest import mock
@@ -16,6 +18,7 @@ from aws_sessions.aws_icons import (
     TooLarge,
     download_aws_icons,
     find_package_url,
+    is_aws_site_url,
     is_svg_document,
     read_icons,
 )
@@ -96,12 +99,52 @@ class ReadIconsTest(unittest.TestCase):
         with mock.patch.object(aws_icons, "MAX_READ_BYTES", len(SVG) * 3):
             self.assertEqual(len(read_icons(package)), 3)
 
+    def test_reads_no_more_than_an_icon_of_an_entry_whose_declared_size_lies(self):
+        # 64 MB of data, declared as 46 bytes in both the local header and the central directory.
+        package = bytearray(zip_of({"p/Arch_Liar_16.svg": b"<svg>" + b" " * (64 * 1024 * 1024)}))
+        struct.pack_into("<I", package, 22, 46)
+        struct.pack_into("<I", package, package.find(b"PK\x01\x02") + 24, 46)
+        tracemalloc.start()
+        try:
+            read_icons(bytes(package))
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        self.assertLess(peak, 8 * 1024 * 1024)
+
+    def test_skips_an_entry_it_cannot_read_and_keeps_the_others(self):
+        damaged = "p/Arch_Amazon-EC2_16.svg"
+        for damage in ("encrypted", "corrupt"):
+            with self.subTest(damage=damage):
+                package = bytearray(zip_of({damaged: SVG * 4, "p/Arch_AWS-Lambda_16.svg": SVG}))
+                if damage == "encrypted":
+                    package[package.find(b"PK\x01\x02") + 8] |= 0x01  # the "encrypted" flag of the first entry
+                else:
+                    start = 30 + len(damaged)  # the first entry's deflated data, after its local header
+                    package[start : start + 8] = b"\xff" * 8
+                self.assertEqual(read_icons(bytes(package)), {"Arch_AWS-Lambda_16.svg": SVG})
+
     def test_the_svg_check_stays_fast_on_many_comments(self):
         start = time.monotonic()
         self.assertFalse(is_svg_document("<!--a-->" * 40 + "<x>"))
         self.assertLess(time.monotonic() - start, 0.1)
         self.assertTrue(is_svg_document("\ufeff <!-- c --> <svg>"))
         self.assertFalse(is_svg_document("<!DOCTYPE svg><svg>"))
+
+
+class AwsSiteTest(unittest.TestCase):
+    def test_accepts_only_https_urls_of_aws_sites(self):
+        for url in ["https://aws.amazon.com/architecture/icons/", PACKAGE]:
+            self.assertTrue(is_aws_site_url(url), url)
+        for url in [
+            "http://d1.awsstatic.com/x/Icon-package_1.zip",
+            "ftp://d1.awsstatic.com/x/Icon-package_1.zip",
+            "https://d1.awsstatic.com.evil.example/x",
+            "https://example.com/",
+            "https://d1.awsstatic.com:8443/x",
+            "not a url",
+        ]:
+            self.assertFalse(is_aws_site_url(url), url)
 
 
 class DownloadTest(unittest.TestCase):
@@ -153,18 +196,47 @@ class Body(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class Redirect(http.server.BaseHTTPRequestHandler):
+    """Sends `/` to `/icon`, on this same local server: not one of AWS's sites."""
+
+    def do_GET(self):
+        if self.path == "/":
+            self.send_response(302)
+            self.send_header("Location", "/icon")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Length", "4")
+        self.end_headers()
+        self.wfile.write(b"icon")
+
+    def log_message(self, format, *args):
+        pass
+
+
 class HttpsFetcherTest(unittest.TestCase):
-    def test_reads_a_body_up_to_its_limit(self):
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Body)
+    def serve(self, handler) -> str:
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        url = f"http://127.0.0.1:{server.server_address[1]}/"
+        patcher = mock.patch.dict("os.environ", {"NO_PROXY": "*", "no_proxy": "*"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return f"http://127.0.0.1:{server.server_address[1]}/"
+
+    def test_reads_a_body_up_to_its_limit(self):
+        url = self.serve(Body)
         fetch = _https_fetcher(None)
-        with mock.patch.dict("os.environ", {"NO_PROXY": "*", "no_proxy": "*"}):
-            self.assertEqual(fetch(url, 4096), (200, b"x" * 2048))
-            with self.assertRaises(TooLarge):
-                fetch(url, 1024)
+        self.assertEqual(fetch(url, 4096), (200, b"x" * 2048))
+        with self.assertRaises(TooLarge):
+            fetch(url, 1024)
+
+    def test_refuses_a_redirect_away_from_aws_sites(self):
+        with self.assertRaises(OSError) as caught:
+            _https_fetcher(None)(self.serve(Redirect), 4096)
+        self.assertIn("redirected outside AWS's sites", str(caught.exception))
 
 
 class FakeGatewayIconsTest(unittest.TestCase):

@@ -8,6 +8,7 @@ import io
 import re
 import zipfile
 from collections.abc import Callable
+from urllib.parse import urlsplit
 
 from .errors import AppError
 
@@ -16,6 +17,9 @@ MAX_PACKAGE_BYTES = 50 * 1024 * 1024
 MAX_ICON_BYTES = 32 * 1024
 # The icons read from one package, in all: the July 2026 one has about 0.9 MB of them.
 MAX_READ_BYTES = 8 * 1024 * 1024
+
+# The only sites read, over HTTPS: AWS's icons page, and AWS's file server for the package (redirects included).
+AWS_SITES = ("aws.amazon.com", "d1.awsstatic.com")
 
 # Only AWS's own file server, and only its icon package.
 _PACKAGE_URL = re.compile(
@@ -37,6 +41,14 @@ Fetch = Callable[[str, int], tuple[int, bytes]]
 
 def is_svg_document(text: str) -> bool:
     return _SVG_DOCUMENT.match(text) is not None
+
+
+def is_aws_site_url(url: str) -> bool:
+    try:
+        parts = urlsplit(url)
+        return parts.scheme == "https" and parts.hostname in AWS_SITES and parts.port in (None, 443)
+    except ValueError:
+        return False
 
 
 def find_package_url(page: str) -> str | None:
@@ -61,14 +73,17 @@ def read_icons(package: bytes) -> dict[str, str]:
             name = info.filename.rsplit("/", 1)[-1]
             if not _KEPT_NAME.match(name) or name in icons or info.file_size > MAX_ICON_BYTES:
                 continue
-            read += info.file_size
+            # The size an entry declares may lie: read at most one icon's worth, and count what was read.
+            try:
+                with archive.open(info) as entry:
+                    data = entry.read(MAX_ICON_BYTES + 1)
+                text = data.decode("utf-8")
+            except Exception:  # an entry that can't be read (damaged, encrypted, not UTF-8) is skipped
+                continue
+            read += len(data)
             if read > MAX_READ_BYTES:
                 break
-            try:
-                text = archive.read(info).decode("utf-8")
-            except (UnicodeDecodeError, zipfile.BadZipFile, NotImplementedError, OSError):
-                continue
-            if is_svg_document(text):
+            if len(data) <= MAX_ICON_BYTES and is_svg_document(text):
                 icons[name] = text
     return icons
 

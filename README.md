@@ -373,9 +373,10 @@ flowchart LR
 - Responses from `/api` are `Cache-Control: no-store`. Credentials, sign-in tokens and sign-in URLs are never
   logged.
 - Besides AWS's APIs and sign-in, the server makes one other request, and only on a click on **Download from AWS**:
-  it reads `https://aws.amazon.com/architecture/icons/` and downloads the icon package it links to, from
-  `d1.awsstatic.com` only, 50 MB at most. It keeps only the 16-pixel SVG icons (32 KB at most each), and the page
-  shows them as images, never as page markup.
+  it reads `https://aws.amazon.com/architecture/icons/` and downloads the icon package it links to on
+  `d1.awsstatic.com`, 50 MB at most. Redirects are followed only to those two sites, over HTTPS. It keeps only the
+  16-pixel SVG icons (32 KB at most each, however large an entry claims to be), and the page shows them as images,
+  never as page markup.
 
 Anything that can read your home directory can already read the SSO token cache, so the secret file adds no new
 exposure.

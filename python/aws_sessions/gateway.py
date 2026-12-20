@@ -7,7 +7,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from .aws_icons import Fetch, TooLarge, download_aws_icons
+from .aws_icons import Fetch, TooLarge, download_aws_icons, is_aws_site_url
 from .destination import build_destination
 from .errors import AppError
 from .federation import OpenUrl, build_login_url, get_signin_token
@@ -286,14 +286,21 @@ def _https_opener(cafile: str | None) -> OpenUrl:
 
 
 def _https_fetcher(cafile: str | None) -> Fetch:
-    """Like `_https_opener`, for public downloads: at most `max_bytes` of body, then TooLarge."""
+    """Like `_https_opener`, for public downloads: at most `max_bytes` of body, then TooLarge; redirects only to
+    AWS's sites, over HTTPS."""
     import http.client
     import ssl
     import urllib.error
     import urllib.request
 
+    class AwsSitesOnly(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            if not is_aws_site_url(newurl):
+                raise urllib.error.URLError(f"redirected outside AWS's sites, to {newurl}")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
     context = ssl.create_default_context(cafile=cafile)
-    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context))
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context), AwsSitesOnly())
 
     def fetch(url: str, max_bytes: int) -> tuple[int, bytes]:
         try:
