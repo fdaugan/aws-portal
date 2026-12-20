@@ -3,8 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { useNotify } from '../composables/useNotify.ts'
 import { backupFileName, downloadText } from '../domain/backup.ts'
 import { needsManualReaderPick } from '../domain/org.ts'
+import { readServiceIcons } from '../domain/service-icons.ts'
 import type { GlobalSettings, OrgReaderSource, VisualMode } from '../domain/settings-schema.ts'
 import { useAwsStore } from '../stores/aws.ts'
+import { useServiceIconsStore } from '../stores/service-icons.ts'
 import { useSettingsStore } from '../stores/settings.ts'
 import AwsFormField from './aws/AwsFormField.vue'
 import AwsModal from './aws/AwsModal.vue'
@@ -78,6 +80,27 @@ function confirmImport() {
   }
 }
 
+/** Service icons are read from the user's own copy of AWS's icon package, right away; they are not a setting. */
+const serviceIcons = useServiceIconsStore()
+const folderInput = ref<HTMLInputElement>()
+async function chooseIconFolder(event: Event) {
+  const input = event.target as HTMLInputElement
+  try {
+    const loaded = await readServiceIcons(input.files ?? [])
+    const found = Object.keys(loaded.icons).length
+    if (!found) {
+      notify(`No AWS service icons in ${loaded.source ?? 'this folder'}. Choose the folder of AWS's icon package, unzipped.`, 'error')
+      return
+    }
+    serviceIcons.replace(loaded)
+    notify(`${found} of ${serviceIcons.total} service icons loaded`, 'success')
+  } catch (e) {
+    notify((e as Error).message, 'error')
+  } finally {
+    input.value = ''
+  }
+}
+
 const VISUAL_MODE_LABELS: [VisualMode, string][] = [
   ['system', 'Browser default'],
   ['light', 'Light'],
@@ -106,6 +129,26 @@ const VISUAL_MODE_LABELS: [VisualMode, string][] = [
           {{ text }}
         </v-btn>
       </v-btn-toggle>
+    </section>
+
+    <section class="aws-section">
+      <h3 class="aws-h3">Service icons</h3>
+      <p class="text-text-body-secondary mb-3">
+        Show the AWS icon of each link's service. The icons are AWS's and don't come with this app: download the icon
+        package from
+        <a href="https://aws.amazon.com/architecture/icons/" target="_blank" rel="noopener noreferrer" class="aws-link"
+          >AWS Architecture Icons</a
+        >, unzip it, then choose its folder. This acts right away.
+      </p>
+      <p v-if="serviceIcons.count" class="mb-3">
+        {{ serviceIcons.count }} of {{ serviceIcons.total }} service icons, from
+        {{ serviceIcons.source ?? 'the chosen folder' }}
+      </p>
+      <div class="d-flex ga-2">
+        <v-btn prepend-icon="folder" @click="folderInput?.click()">Choose the icon package folder</v-btn>
+        <v-btn v-if="serviceIcons.count" @click="serviceIcons.remove()">Remove</v-btn>
+        <input ref="folderInput" type="file" webkitdirectory multiple hidden @change="chooseIconFolder" />
+      </div>
     </section>
 
     <section class="aws-section">

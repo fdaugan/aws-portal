@@ -13,6 +13,8 @@ vi.mock('../composables/useOpenConsole.ts', () => ({ useOpenConsole: () => ({ op
 const { default: AccountEditDialog } = await import('./AccountEditDialog.vue')
 const { default: AccountList } = await import('./AccountList.vue')
 const { default: FavoritesBar } = await import('./FavoritesBar.vue')
+const { useServiceIconsStore } = await import('../stores/service-icons.ts')
+const { ICON_SVG } = await import('../test-utils/icons.ts')
 
 const LOGS = { label: 'Logs', service: 'cloudwatch/home#logsV2:', region: 'eu-west-1' }
 
@@ -109,6 +111,33 @@ describe('links', () => {
     await settle()
     el.querySelector<HTMLButtonElement>('.favorite .account-row__link')!.click()
     expect(openLink).toHaveBeenCalledWith(ACME_ID, ACME_ACCOUNTS[0], LOGS)
+    unmount()
+  })
+
+  it('show the icon of their service once service icons are loaded', async () => {
+    const { el, unmount } = mount(AccountList)
+    const { settings } = twoSessions()
+    settings.updateAccount(ACME_ID, '111111111111', { links: [LOGS, { label: 'Models', service: 'sagemaker/home' }] })
+    await settle()
+    expect(el.querySelector('.account-row__link img')).toBeNull()
+    useServiceIconsStore().replace({ source: 'p', icons: { cloudwatch: ICON_SVG } })
+    await settle()
+    const [logs, models] = el.querySelectorAll<HTMLElement>('.account-row .account-row__link')
+    const img = logs!.querySelector('img')!
+    expect(img.getAttribute('src')).toBe(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICON_SVG)}`)
+    expect(img.getAttribute('alt')).toBe('')
+    expect(logs!.textContent?.trim()).toBe('Logs')
+    expect(models!.querySelector('img')).toBeNull()
+    unmount()
+  })
+
+  it('show the icon of their service on the favorite card', async () => {
+    const { el, unmount } = mount(FavoritesBar)
+    const { settings } = twoSessions()
+    settings.updateAccount(ACME_ID, '111111111111', { links: [LOGS], favorite: true })
+    useServiceIconsStore().replace({ source: 'p', icons: { cloudwatch: ICON_SVG } })
+    await settle()
+    expect(el.querySelector('.favorite .account-row__link img')).not.toBeNull()
     unmount()
   })
 })

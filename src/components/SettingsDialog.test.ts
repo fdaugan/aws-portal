@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SERVICES } from '../../shared/services.ts'
+import { useNotify } from '../composables/useNotify.ts'
+import { SERVICE_ICONS_KEY, useServiceIconsStore } from '../stores/service-icons.ts'
 import { useSettingsStore } from '../stores/settings.ts'
+import { ICON_SVG, iconFile } from '../test-utils/icons.ts'
 import { mount, settle } from '../test-utils/mount.ts'
 import SettingsDialog from './SettingsDialog.vue'
 
@@ -50,6 +54,16 @@ describe('SettingsDialog', () => {
 
   const footerButton = (text: string) =>
     [...document.querySelectorAll<HTMLButtonElement>('.aws-modal__footer button')].find((b) => b.textContent?.trim() === text)!
+  const button = (text: string) => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === text)!
+  const sectionText = (title: string) =>
+    [...document.querySelectorAll('.aws-section')].find((s) => s.querySelector('h3')?.textContent?.trim() === title)?.textContent ?? ''
+  async function chooseFolder(files: File[]) {
+    const input = document.querySelector<HTMLInputElement>('input[type="file"][webkitdirectory]')!
+    Object.defineProperty(input, 'files', { value: files })
+    input.dispatchEvent(new Event('change'))
+    await new Promise((r) => setTimeout(r, 20))
+    await settle()
+  }
 
   it('offers Close and Save, Save last as the main action', async () => {
     const { unmount } = mount(SettingsDialog, { modelValue: true })
@@ -94,7 +108,7 @@ describe('SettingsDialog', () => {
     const settings = useSettingsStore()
     const backup = JSON.parse(settings.exportJson())
     backup.global = { ...backup.global, visualMode: 'dark', logoutFirst: true }
-    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!
+    const input = document.querySelector<HTMLInputElement>('input[type="file"][accept*="json"]')!
     Object.defineProperty(input, 'files', { value: [new File([JSON.stringify(backup)], 'backup.json')] })
     input.dispatchEvent(new Event('change'))
     await new Promise((r) => setTimeout(r, 20))
@@ -113,6 +127,32 @@ describe('SettingsDialog', () => {
     await settle()
     const sections = [...document.querySelectorAll('.aws-section')].map((s) => s.textContent ?? '')
     expect(sections.find((t) => t.includes('Backup'))).toContain('right away')
+    unmount()
+  })
+
+  it('loads service icons from a chosen folder, right away, then removes them', async () => {
+    const { unmount } = mount(SettingsDialog, { modelValue: true })
+    await settle()
+    await chooseFolder([iconFile('Icon-package_test/Arch_Storage/16/Arch_Amazon-Simple-Storage-Service_16.svg')])
+    const icons = useServiceIconsStore()
+    expect(icons.count).toBe(1)
+    expect(sectionText('Service icons')).toContain(`1 of ${SERVICES.length} service icons, from Icon-package_test`)
+    expect(sectionText('Service icons')).toContain('right away')
+    button('Remove').click()
+    await settle()
+    expect(icons.count).toBe(0)
+    expect(localStorage.getItem(SERVICE_ICONS_KEY)).toBeNull()
+    unmount()
+  })
+
+  it('keeps the loaded icons when the chosen folder has none of them', async () => {
+    const { unmount } = mount(SettingsDialog, { modelValue: true })
+    await settle()
+    const icons = useServiceIconsStore()
+    icons.replace({ source: 'Icon-package_test', icons: { s3: ICON_SVG } })
+    await chooseFolder([iconFile('Downloads/photo.png', 'x')])
+    expect([icons.count, icons.source]).toEqual([1, 'Icon-package_test'])
+    expect(useNotify().notices.value[0]).toMatchObject({ type: 'error', text: expect.stringContaining('No AWS service icons in Downloads') })
     unmount()
   })
 })

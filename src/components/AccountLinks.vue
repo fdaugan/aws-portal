@@ -2,10 +2,13 @@
 import { ref } from 'vue'
 import { useOpenConsole } from '../composables/useOpenConsole.ts'
 import type { AccountView } from '../domain/listing.ts'
+import { useServiceIconsStore } from '../stores/service-icons.ts'
 
 /** The console pages saved on an account, each opening in a new tab; without a role to use, a menu asks for one. */
 defineProps<{ view: AccountView }>()
 const { openConsole, openLink } = useOpenConsole()
+/** The official icon of each link's service, once the user loaded AWS's icon package in Settings. */
+const icons = useServiceIconsStore()
 const asking = ref<number>()
 
 async function open(view: AccountView, i: number) {
@@ -25,7 +28,14 @@ async function open(view: AccountView, i: number) {
             class="aws-link aws-small account-row__link"
             :title="`Open ${link.label}${link.roleName ? ` as ${link.roleName}` : ''}`"
           >
-            {{ link.label }}<v-icon icon="external" size="12" class="ms-1" />
+            <img
+              v-if="icons.urlFor(link.service)"
+              :src="icons.urlFor(link.service)"
+              alt=""
+              width="16"
+              height="16"
+              class="account-links__icon"
+            />{{ link.label }}<v-icon icon="external" size="12" class="ms-1" />
           </button>
         </template>
         <v-list :aria-label="`Open ${link.label} as`">

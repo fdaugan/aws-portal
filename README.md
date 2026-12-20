@@ -86,6 +86,8 @@ move them.
 - A display name, a color and an icon for each account, and a default region and service on top of a global
   default.
 - Temporary access keys, as environment variables or in the credentials-file format.
+- The official AWS icon of each link's service, from AWS's icon package, which you download yourself (Settings →
+  Service icons).
 - The AWS console's current, compact style: a light top bar, a toolbar with the side-panel button and the
   breadcrumbs, and the console's type, icons, buttons, fields, dialogs and messages (AWS's open-source Cloudscape
   design system).
@@ -260,6 +262,12 @@ It covers the same accounts as the list, so every session in **All sessions**.
   and region. A link can have its own region and role; otherwise it uses the account's default region and
   one-click role. Links show under the account's name and on its favorite card; when no role applies, a click
   lists the account's roles to open the page with.
+- **Service icons**: links can show the official icon of their AWS service. The icons are AWS's and don't come with
+  the app: download the icon package from [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/), unzip
+  it, then pick its folder with Settings → Service icons → **Choose the icon package folder**. The browser may ask to
+  "upload" the files: they stay on your machine, the page only reads them. The app keeps the 16-pixel icon of each
+  service in its list, in this browser and outside the settings (Export doesn't include them), so the folder can be
+  deleted afterwards. **Remove** takes them out. Links to other services keep their look.
 
 </details>
 
@@ -369,7 +377,8 @@ exposure.
 
 - **Browser `localStorage`**, under the key `aws-sessions:settings` for the origin `http://127.0.0.1:47820`:
   favorites, recents, names, colors, icons, defaults, the chosen session, the OU reader choice, the OU paths and
-  the account lists read. Storage is per origin, so a different port or host (including `localhost`, which is
+  the account lists read. The service icons, once loaded, are under their own key, `aws-sessions:service-icons`.
+  Storage is per origin, so a different port or host (including `localhost`, which is
   redirected, and the dev server on 47821) starts empty. Use **Settings → Backup → Export / Import** to move
   settings. Nothing about your settings is stored on the server. If the stored settings cannot be read (corrupt,
   or written by a newer version), the app starts from defaults, keeps the unreadable text under its own

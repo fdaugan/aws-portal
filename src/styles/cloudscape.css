@@ -1201,6 +1201,13 @@ button.aws-link {
   padding: 0;
   list-style: none;
 }
+/* The official icon of the link's service, from the user's own copy of AWS's icon package. */
+.account-links__icon {
+  flex: none;
+  margin-inline-end: 4px;
+  border-radius: 2px;
+  vertical-align: -3px;
+}
 .account-edit__link {
   margin-bottom: var(--aws-space-s);
   padding: var(--aws-space-xs) var(--aws-space-s);
