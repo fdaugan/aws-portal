@@ -74,6 +74,9 @@ export interface LoadedIcons {
   icons: Record<string, string>
 }
 
+/** An account icon that is one of AWS's: `aws:<file name>`. */
+export const AWS_ICON_PREFIX = 'aws:'
+
 const AWS_ICON_FILE = /^Arch(-Category)?_[A-Za-z0-9&_-]+_16\.svg$/
 
 /** Whether a file name is that of a 16-pixel service or category icon of AWS's package. */

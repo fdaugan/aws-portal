@@ -86,8 +86,8 @@ move them.
 - A display name, a color and an icon for each account, and a default region and service on top of a global
   default.
 - Temporary access keys, as environment variables or in the credentials-file format.
-- The official AWS icon of each link's service, from AWS's icon package, which you download yourself (Settings →
-  Service icons).
+- The official AWS icons, downloaded from AWS with one click (Settings → Service icons): on each link's service, and
+  to pick as an account's icon.
 - The AWS console's current, compact style: a light top bar, a toolbar with the side-panel button and the
   breadcrumbs, and the console's type, icons, buttons, fields, dialogs and messages (AWS's open-source Cloudscape
   design system).
@@ -221,6 +221,9 @@ valid across restarts. To use the app from another browser, open the link printe
 - **Side panel**: the menu button at the start of the toolbar shows or hides it (as does **‹** in the panel's
   header). On a wide screen the panel sits beside the page and your choice is remembered; on a narrow one it opens
   over the page.
+- **Account icon**: pencil icon → **Choose icon**. The **AWS** tab offers the AWS icons once downloaded (search
+  "storage", "security", "lambda"…); the icon then fills the account's avatar. **Material** offers the Material
+  Design Icons, on the account's color. In a browser without the AWS icons, the account shows its initials.
 - **Tags**: your own labels on an account (pencil icon → Tags; <kbd>Enter</kbd> adds one). They show under the
   account's name, the filter matches them, and the side panel lists them with their counts: a click filters on
   one, a second click (or the ✕ next to the filter) ends it.
@@ -262,12 +265,14 @@ It covers the same accounts as the list, so every session in **All sessions**.
   and region. A link can have its own region and role; otherwise it uses the account's default region and
   one-click role. Links show under the account's name and on its favorite card; when no role applies, a click
   lists the account's roles to open the page with.
-- **Service icons**: links can show the official icon of their AWS service. The icons are AWS's and don't come with
-  the app: download the icon package from [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/), unzip
-  it, then pick its folder with Settings → Service icons → **Choose the icon package folder**. The browser may ask to
-  "upload" the files: they stay on your machine, the page only reads them. The app keeps the 16-pixel icon of each
-  service in its list, in this browser and outside the settings (Export doesn't include them), so the folder can be
-  deleted afterwards. **Remove** takes them out. Links to other services keep their look.
+- **Service icons**: links can show the official icon of their AWS service. The icons are AWS's
+  [Architecture Icons](https://aws.amazon.com/architecture/icons/) and don't come with the app. Settings → Service
+  icons → **Download from AWS** has `aws portal` fetch AWS's current icon package from that page (about 14 MB) and
+  keep the 16-pixel icon of every service and category (about 330 icons). Where AWS's site is blocked, download and
+  unzip the package yourself, then pick its folder with **Choose a folder**: the browser may ask to "upload" the
+  files, but they stay on your machine and the page only reads them. The icons are kept in this browser, outside
+  the settings (Export doesn't include them). **Remove** takes them out. Links to services outside the app's list
+  keep their look.
 
 </details>
 
@@ -367,6 +372,10 @@ flowchart LR
   ports. A custom header also forces a CORS preflight on cross-origin requests, which the server never answers.
 - Responses from `/api` are `Cache-Control: no-store`. Credentials, sign-in tokens and sign-in URLs are never
   logged.
+- Besides AWS's APIs and sign-in, the server makes one other request, and only on a click on **Download from AWS**:
+  it reads `https://aws.amazon.com/architecture/icons/` and downloads the icon package it links to, from
+  `d1.awsstatic.com` only, 50 MB at most. It keeps only the 16-pixel SVG icons (32 KB at most each), and the page
+  shows them as images, never as page markup.
 
 Anything that can read your home directory can already read the SSO token cache, so the secret file adds no new
 exposure.
@@ -377,7 +386,8 @@ exposure.
 
 - **Browser `localStorage`**, under the key `aws-sessions:settings` for the origin `http://127.0.0.1:47820`:
   favorites, recents, names, colors, icons, defaults, the chosen session, the OU reader choice, the OU paths and
-  the account lists read. The service icons, once loaded, are under their own key, `aws-sessions:service-icons`.
+  the account lists read. The AWS icons, once downloaded, are under their own key, `aws-sessions:service-icons`
+  (about 0.9 MB).
   Storage is per origin, so a different port or host (including `localhost`, which is
   redirected, and the dev server on 47821) starts empty. Use **Settings → Backup → Export / Import** to move
   settings. Nothing about your settings is stored on the server. If the stored settings cannot be read (corrupt,
@@ -452,6 +462,8 @@ as a GitHub release.
   `node scripts/vendor-cloudscape-icons.ts <path to that package>`; the icons it copies are listed in
   `src/plugins/aws-icon-names.ts`. Icons chosen for accounts come from
   [Material Design Icons](https://pictogrammers.com/library/mdi/).
+- AWS's [Architecture Icons](https://aws.amazon.com/architecture/icons/) are not part of this repository or its
+  releases: each user downloads their own copy from AWS, under AWS's terms.
 
 <sub>An independent project, not affiliated with or endorsed by Amazon Web Services. AWS and related marks are
 trademarks of Amazon.com, Inc. or its affiliates. The screens show made-up accounts.</sub>

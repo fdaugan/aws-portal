@@ -93,6 +93,21 @@ test('downloads the AWS icons, then shows them on links', async ({ app: page }) 
   await expect(row.locator('.account-row__link').filter({ hasText: 'Logs' }).locator('img')).toHaveAttribute('src', /^data:image\/svg\+xml/)
 })
 
+test('gives an account an AWS icon', async ({ app: page }) => {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Download from AWS' }).click()
+  await expect(page.getByText(/AWS icons \(\d+ of \d+ services\), from Icon-package_fake/)).toBeVisible()
+  await page.locator('.aws-modal__footer').getByRole('button', { name: 'Close' }).click()
+
+  const row = page.locator('.account-row').filter({ hasText: 'shop-dev' })
+  await row.getByRole('button', { name: 'Edit' }).click()
+  await page.getByRole('button', { name: 'Choose icon' }).click()
+  await page.getByLabel('Search icons').fill('simple storage')
+  await page.getByTitle('Amazon Simple Storage Service').click()
+  await page.locator('.aws-modal__footer').getByRole('button', { name: 'Save' }).click()
+  await expect(row.locator('.aws-avatar img')).toHaveAttribute('src', /^data:image\/svg\+xml/)
+})
+
 test('loads service icons from a folder, then shows them on links', async ({ app: page }, testInfo) => {
   // A made-up icon in a folder shaped like AWS's icon package: none of AWS's files are in this repository.
   const folder = testInfo.outputPath('Icon-package_e2e')

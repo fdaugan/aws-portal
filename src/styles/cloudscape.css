@@ -1063,6 +1063,14 @@ button.aws-link {
 .aws-avatar--plain .v-icon {
   color: #ffffff;
 }
+/* An AWS icon is its own colored square: it fills the avatar, with the avatar's corners. */
+.aws-avatar--aws img,
+.icon-picker__preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
 
 .aws-cards {
   display: grid;
