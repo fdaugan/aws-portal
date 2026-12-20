@@ -171,6 +171,7 @@ class App:
             ("POST", "/api/whoami"): lambda q, b: json_response(200, g.whoami(_role_request(_json_object(b)))),
             ("POST", "/api/org/paths"): self._org_paths,
             ("GET", "/api/profiles"): lambda q, b: json_response(200, g.list_profiles()),
+            ("POST", "/api/aws-icons"): lambda q, b: json_response(200, g.aws_icons()),
             ("POST", "/api/unlock"): self._unlock,
         }
 

@@ -160,6 +160,24 @@ class FakeGateway:
             "delegatedDetected": s["delegated"] != s["management"],
         }
 
+    def aws_icons(self) -> dict:
+        """Made-up icons, a colored square per name: no network call, and no AWS artwork."""
+        colors = {
+            "Arch_Amazon-Simple-Storage-Service_16.svg": "#7AA116",
+            "Arch_Amazon-CloudWatch_16.svg": "#E7157B",
+            "Arch_Amazon-DynamoDB_16.svg": "#C925D1",
+            "Arch_AWS-Lambda_16.svg": "#ED7100",
+            "Arch-Category_Storage_16.svg": "#3F8624",
+        }
+        return {
+            "source": "Icon-package_fake",
+            "icons": {
+                name: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
+                f'<rect width="16" height="16" rx="2" fill="{color}"/></svg>'
+                for name, color in colors.items()
+            },
+        }
+
     def whoami(self, req: dict) -> dict:
         s = self._find(req["sessionId"])
         self._role(s, req["accountId"], req["roleName"])

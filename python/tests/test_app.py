@@ -62,6 +62,10 @@ class StubGateway:
         self._record("whoami", req)
         return {"userName": "alice@example.com"}
 
+    def aws_icons(self):
+        self._record("aws_icons")
+        return {"source": "s", "icons": {}}
+
     def list_profiles(self):
         self._record("list_profiles")
         return [{"name": "default"}]
@@ -185,6 +189,11 @@ class ApiRoutesTest(AppTestCase):
             },
         )
         self.assertEqual(self.gateway.calls, [("console_url", body)])
+
+    def test_downloads_the_aws_icons_through_the_gateway(self):
+        res = self.post("/api/aws-icons", {})
+        self.assertEqual((res.status, res.json()), (200, {"source": "s", "icons": {}}))
+        self.assertEqual(self.gateway.calls, [("aws_icons",)])
 
     def test_lists_the_profiles_of_the_config(self):
         res = self.request("GET", "/api/profiles", KEY)

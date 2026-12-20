@@ -7,6 +7,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from .aws_icons import Fetch, TooLarge, download_aws_icons
 from .destination import build_destination
 from .errors import AppError
 from .federation import OpenUrl, build_login_url, get_signin_token
@@ -32,6 +33,11 @@ class GatewayDeps:
     aws_cli_available: Callable[[], bool]
     spawn_login: Callable[[SsoSessionDef], None]
     load_profiles: Callable[[], list[dict]] = lambda: []
+    fetch: Fetch = lambda url, max_bytes: _no_network()
+
+
+def _no_network():
+    raise OSError("no network in this build")
 
 
 def _is_token_error(e: BaseException) -> bool:
@@ -161,6 +167,9 @@ class RealGateway:
         creds = get_role_credentials(sso, token, req)
         return _aws_call(lambda: walk_ou_paths(self.deps.org_for(creds, partition), on_progress))
 
+    def aws_icons(self) -> dict:
+        return download_aws_icons(self.deps.fetch)
+
     def whoami(self, req: dict) -> dict:
         d, token, sso, _ = self._context(req["sessionId"])
         creds = get_role_credentials(sso, token, req)
@@ -226,6 +235,7 @@ def create_default_deps(config_path: str, cache_dir: str) -> GatewayDeps:
             cli_available.append(is_aws_cli_available())
         return cli_available[0]
 
+    cafile = _ca_bundle(session)
     return GatewayDeps(
         load_sessions=lambda: load_sso_sessions(config_path),
         load_profiles=lambda: load_profiles(config_path),
@@ -233,7 +243,8 @@ def create_default_deps(config_path: str, cache_dir: str) -> GatewayDeps:
         sso_for=lambda region: shared("sso", region),
         org_for=lambda creds, partition: create("organizations", endpoints_for(partition).org_region, signed, creds),
         sts_for=lambda creds, region: create("sts", region, signed, creds),
-        open_url=_https_opener(_ca_bundle(session)),
+        open_url=_https_opener(cafile),
+        fetch=_https_fetcher(cafile),
         aws_cli_available=aws_cli_available,
         spawn_login=start_login,
     )
@@ -272,3 +283,28 @@ def _https_opener(cafile: str | None) -> OpenUrl:
             return e.code, e.read()
 
     return open_url
+
+
+def _https_fetcher(cafile: str | None) -> Fetch:
+    """Like `_https_opener`, for public downloads: at most `max_bytes` of body, then TooLarge."""
+    import http.client
+    import ssl
+    import urllib.error
+    import urllib.request
+
+    context = ssl.create_default_context(cafile=cafile)
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context))
+
+    def fetch(url: str, max_bytes: int) -> tuple[int, bytes]:
+        try:
+            with opener.open(url, timeout=60) as res:
+                body = res.read(max_bytes + 1)
+                if len(body) > max_bytes:
+                    raise TooLarge()
+                return res.status, body
+        except urllib.error.HTTPError as e:
+            return e.code, b""
+        except http.client.HTTPException as e:
+            raise OSError(f"{type(e).__name__}: {e}") from None
+
+    return fetch
