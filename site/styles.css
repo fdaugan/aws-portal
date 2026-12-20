@@ -1132,7 +1132,8 @@ section {
 }
 
 .tabs {
-  max-width: 760px;
+  /* Wide enough for the install commands' longest line, the download address, on a desktop screen. */
+  max-width: 960px;
   margin: 0 auto;
 }
 

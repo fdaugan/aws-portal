@@ -107,28 +107,54 @@ No AWS credentials or portal cookie are needed: the app uses the SSO access toke
 
 ### From a release
 
-Download `aws-portal-<version>.tar.gz` from [Releases](https://github.com/fdaugan/aws-portal/releases), then:
+Paste one of these blocks in a terminal. It downloads the [latest release](https://github.com/fdaugan/aws-portal/releases/latest)
+with `curl` into a new empty folder, extracts it and runs the installer.
 
 **macOS · Linux**
 
+<!-- block: install-sh -->
 ```sh
-tar -xzf aws-portal-<version>.tar.gz
-cd aws-portal-<version>
-./install.sh
-aws portal
+cd "$(mktemp -d)"
+curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
+tar -xzf aws-portal.tar.gz
+aws-portal/install.sh
 ```
 
-**Windows** (Windows PowerShell 5.1 or PowerShell 7; Windows 10 and later come with `tar`)
+**Windows** (Windows PowerShell 5.1 or PowerShell 7; Windows 10 and later come with `curl.exe` and `tar`)
 
+<!-- block: install-powershell -->
 ```powershell
-tar -xzf aws-portal-<version>.tar.gz
-cd aws-portal-<version>
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-aws portal
+cd (New-Item -Type Directory "$env:TEMP\aws-portal-$(Get-Random)")
+curl.exe -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
+tar -xzf aws-portal.tar.gz
+powershell -ExecutionPolicy Bypass -File aws-portal\install.ps1
 ```
 
-Run the installer again to upgrade. `--uninstall` (`-Uninstall` on Windows) takes it back out, keeping a copy of
-your config from before.
+Then start it with `aws portal`. Paste the same block again to upgrade.
+
+<details>
+<summary><b>Uninstall</b></summary>
+
+The same commands, with `--uninstall` (`-Uninstall` on Windows) on the installer's line. It takes the `[plugins]`
+lines and the files back out, keeping a copy of your config from before.
+
+<!-- block: uninstall-sh -->
+```sh
+cd "$(mktemp -d)"
+curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
+tar -xzf aws-portal.tar.gz
+aws-portal/install.sh --uninstall
+```
+
+<!-- block: uninstall-powershell -->
+```powershell
+cd (New-Item -Type Directory "$env:TEMP\aws-portal-$(Get-Random)")
+curl.exe -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz
+tar -xzf aws-portal.tar.gz
+powershell -ExecutionPolicy Bypass -File aws-portal\install.ps1 -Uninstall
+```
+
+</details>
 
 <details>
 <summary><b>What the installer does</b></summary>

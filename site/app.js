@@ -265,12 +265,14 @@
   const chapters = [
     {
       title: 'Install',
-      duration: 22000,
+      duration: 30000,
       setup: () => scene({ terminal: true }),
       async run() {
-        await say('Install in one minute', 'Extract the release and run the installer. It needs only the AWS CLI v2.')
-        await type('tar -xzf aws-portal-0.1.0.tar.gz && cd aws-portal-0.1.0')
-        await type('./install.sh')
+        await say('Install in one minute', 'Paste one block: it downloads the latest release and runs the installer. It needs only the AWS CLI v2.')
+        await type('cd "$(mktemp -d)"')
+        await type('curl -fsSLO https://github.com/fdaugan/aws-portal/releases/latest/download/aws-portal.tar.gz')
+        await type('tar -xzf aws-portal.tar.gz')
+        await type('aws-portal/install.sh')
         await wait(500)
         await print('ok', 'Installed in ~/.local/share/aws-portal/aws_sessions, loaded by the AWS CLI through ~/.aws/config.', 120)
         await print('o', 'Start it with: aws portal (aws portal help for its options)', 900)

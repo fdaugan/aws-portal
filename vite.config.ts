@@ -22,7 +22,7 @@ export default defineConfig({
   },
   test: {
     environment: 'happy-dom',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     // Component tests mount Vuetify, whose components import their own CSS.
     server: { deps: { inline: ['vuetify'] } },
     // Vitest empties CSS imports; the style tests read our own stylesheet as text.
