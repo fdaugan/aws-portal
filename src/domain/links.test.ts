@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanLinks, normalizeLink, parseConsoleUrl } from './links.ts'
+import { cleanLinks, linkProblems, MAX_LINK_LABEL, MAX_LINK_PATH, normalizeLink, parseConsoleUrl } from './links.ts'
 
 describe('parseConsoleUrl', () => {
   it('takes the path and the region of a console URL', () => {
@@ -56,6 +56,35 @@ describe('normalizeLink', () => {
     expect(normalizeLink({ label: '', service: 's3' })).toBeUndefined()
     expect(normalizeLink({ label: 'S3', service: ' ' })).toBeUndefined()
     expect(normalizeLink({ label: 'Doc', service: 'https://docs.aws.amazon.com/' })).toBeUndefined()
+  })
+})
+
+describe('linkProblems', () => {
+  it('says what a link is missing, field by field', () => {
+    expect(linkProblems({ label: '', service: 'vpc' })).toEqual({ label: 'Add a label: the name shown under the account.' })
+    expect(linkProblems({ label: 'VPC', service: ' ' })).toEqual({ page: 'Choose a service, or type a console path or a console URL.' })
+    expect(linkProblems({ label: 'x'.repeat(MAX_LINK_LABEL + 1), service: 'vpc' })).toEqual({
+      label: `Shorten the label to ${MAX_LINK_LABEL} characters.`,
+    })
+    expect(linkProblems({ label: 'Docs', service: 'https://docs.aws.amazon.com/' })).toEqual({
+      page: "This web address isn't an AWS console page: paste a console URL (https://…console.aws.amazon.com/…), or type a path.",
+    })
+    expect(linkProblems({ label: 'Long', service: 'x'.repeat(MAX_LINK_PATH + 1) })).toEqual({
+      page: `Shorten the console page to ${MAX_LINK_PATH} characters.`,
+    })
+  })
+
+  it('finds nothing in a usable link or an empty row, and agrees with what can be saved', () => {
+    expect(linkProblems({ label: '', service: '' })).toEqual({})
+    const rows = [
+      { label: 'VPC', service: 'vpc' },
+      { label: 'Logs', service: 'https://eu-west-1.console.aws.amazon.com/cloudwatch/home?region=eu-west-1#logsV2:' },
+      { label: 'Root', service: 'https://console.aws.amazon.com/' },
+      { label: '', service: 'vpc' },
+      { label: 'Docs', service: 'https://docs.aws.amazon.com/' },
+      { label: 'x'.repeat(MAX_LINK_LABEL + 1), service: 's3' },
+    ]
+    for (const row of rows) expect(Object.keys(linkProblems(row)).length === 0, JSON.stringify(row)).toBe(normalizeLink(row) !== undefined)
   })
 })
 

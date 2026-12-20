@@ -4,8 +4,8 @@ import type { SessionId } from '../../shared/api-types.ts'
 import { REGIONS, regionTitle } from '../../shared/regions.ts'
 import type { AccountView } from '../domain/listing.ts'
 import type { AccountPrefs } from '../domain/settings-schema.ts'
-import { normalizeLink, type AccountLink } from '../domain/links.ts'
-import { normalizeTags } from '../domain/tags.ts'
+import { linkProblems, normalizeLink, type AccountLink } from '../domain/links.ts'
+import { MAX_TAG_LENGTH, normalizeTags } from '../domain/tags.ts'
 import { useSettingsStore } from '../stores/settings.ts'
 import AccountAvatar from './AccountAvatar.vue'
 import AwsFormField from './aws/AwsFormField.vue'
@@ -19,14 +19,24 @@ const props = defineProps<{ target?: { sessionId: SessionId; view: AccountView }
 const emit = defineEmits<{ close: [] }>()
 const settings = useSettingsStore()
 
-type LinkDraft = { label: string; service: string; region?: string; roleName?: string }
+/** `checked`: its problems show, and follow what is typed; a new link is checked once left, or on Save. */
+type LinkDraft = { label: string; service: string; region?: string; roleName?: string; checked?: boolean }
 type Form = Pick<AccountPrefs, 'alias' | 'color' | 'icon' | 'defaultRegion' | 'defaultService' | 'ouPathOverride'> & {
   tags: string[]
   links: LinkDraft[]
 }
 const form = ref<Form>({ tags: [], links: [] })
-/** Which links could not be saved, by position. */
-const linkErrors = ref<number[]>([])
+/** What keeps each link from being saved, live. */
+const problems = computed(() => form.value.links.map(linkProblems))
+const problemsOf = (i: number) => (form.value.links[i]?.checked ? problems.value[i]! : {})
+const messagesOf = (i: number) => [problemsOf(i).label, problemsOf(i).page].filter((m): m is string => !!m)
+/** Tags too long to keep, live: they would be dropped. */
+const tagProblems = computed(() =>
+  form.value.tags
+    .map((t) => t.trim())
+    .filter((t) => t.length > MAX_TAG_LENGTH)
+    .map((t) => `“${t}” is longer than ${MAX_TAG_LENGTH} characters: shorten it or remove it.`),
+)
 /** Every tag used in this browser, to suggest. */
 const knownTags = computed(() =>
   normalizeTags(Object.values(settings.settings.sessions).flatMap((s) => Object.values(s.accounts).flatMap((p) => p.tags ?? []))),
@@ -51,9 +61,9 @@ watch(
       defaultService: p.defaultService,
       ouPathOverride: p.ouPathOverride,
       tags: [...(p.tags ?? [])],
-      links: (p.links ?? []).map((l) => ({ ...l })),
+      // Saved links were valid: any change to them is checked at once.
+      links: (p.links ?? []).map((l) => ({ ...l, checked: true })),
     }
-    linkErrors.value = []
   },
   { immediate: true },
 )
@@ -61,7 +71,10 @@ watch(
 const regionItems = REGIONS.map((r) => ({ title: regionTitle(r), value: r.id }))
 function removeLink(i: number) {
   form.value.links.splice(i, 1)
-  linkErrors.value = []
+}
+/** Focus left the link's row (not to another of its fields): check it from now on. */
+function leaveLink(link: LinkDraft, event: FocusEvent) {
+  if (!(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) link.checked = true
 }
 
 const clean = (v?: string) => (v && v.trim() ? v.trim() : undefined)
@@ -69,9 +82,9 @@ const clean = (v?: string) => (v && v.trim() ? v.trim() : undefined)
 function save() {
   if (!props.target) return
   const f = form.value
+  for (const link of f.links) link.checked = true
+  if (problems.value.some((p) => p.label || p.page) || tagProblems.value.length) return
   const links = f.links.filter((l) => l.label.trim() || l.service.trim()).map((l) => normalizeLink(l))
-  linkErrors.value = links.flatMap((l, i) => (l ? [] : [i]))
-  if (linkErrors.value.length) return
   settings.updateAccount(props.target.sessionId, props.target.view.account.accountId, {
     alias: clean(f.alias),
     color: clean(f.color),
@@ -114,7 +127,8 @@ function save() {
             chips
             closable-chips
             placeholder="prod, payments, team-a…"
-            hide-details
+            :error-messages="tagProblems"
+            hide-details="auto"
           />
         </template>
       </AwsFormField>
@@ -143,14 +157,28 @@ function save() {
         label="Links"
         description="Console pages to open from the account: a service (s3), a console path (cloudwatch/home#dashboards) or a console URL"
       >
-        <div v-for="(link, i) in form.links" :key="i" class="account-edit__link" :class="{ 'account-edit__link--error': linkErrors.includes(i) }">
+        <div
+          v-for="(link, i) in form.links"
+          :key="i"
+          class="account-edit__link"
+          :class="{ 'account-edit__link--error': messagesOf(i).length }"
+          @focusout="leaveLink(link, $event)"
+        >
           <div class="d-flex ga-2">
-            <v-text-field v-model="link.label" aria-label="Link label" placeholder="Label" hide-details class="account-edit__link-label" />
+            <v-text-field
+              v-model="link.label"
+              aria-label="Link label"
+              placeholder="Label"
+              hide-details
+              :error="!!problemsOf(i).label"
+              class="account-edit__link-label"
+            />
             <ServiceCombobox
               :model-value="link.service"
               aria-label="Link page"
               placeholder="Service, console path or console URL"
               hide-details
+              :error="!!problemsOf(i).page"
               @update:model-value="(v) => (link.service = v ?? '')"
             />
           </div>
@@ -173,9 +201,7 @@ function save() {
             />
             <v-btn icon="close" variant="text" size="small" :aria-label="`Remove link ${i + 1}`" title="Remove link" @click="removeLink(i)" />
           </div>
-          <p v-if="linkErrors.includes(i)" class="aws-small text-error mt-1" role="alert">
-            This link needs a label and a console page (a web address must be a console URL).
-          </p>
+          <p v-for="message in messagesOf(i)" :key="message" class="aws-small text-error mt-1" role="alert">{{ message }}</p>
         </div>
         <v-btn prepend-icon="add-plus" size="small" @click="form.links.push({ label: '', service: '' })">Add link</v-btn>
       </AwsFormField>

@@ -36,13 +36,37 @@ export function parseConsoleUrl(text: string): { service: string; region?: strin
   return { service, ...(region ? { region } : {}) }
 }
 
+/** What keeps a link from being saved, by field, as messages for the form; nothing for a usable link or an empty row. */
+export interface LinkProblems {
+  label?: string
+  page?: string
+}
+
+const WEB_ADDRESS = /^[a-z][a-z0-9+.-]*:\/\//i
+
+export function linkProblems(raw: { label?: unknown; service?: unknown }): LinkProblems {
+  const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+  const label = text(raw.label)
+  const page = text(raw.service)
+  if (!label && !page) return {}
+  const problems: LinkProblems = {}
+  if (!label) problems.label = 'Add a label: the name shown under the account.'
+  else if (label.length > MAX_LINK_LABEL) problems.label = `Shorten the label to ${MAX_LINK_LABEL} characters.`
+  const path = WEB_ADDRESS.test(page) ? parseConsoleUrl(page)?.service : page
+  if (!page) problems.page = 'Choose a service, or type a console path or a console URL.'
+  else if (!path)
+    problems.page = "This web address isn't an AWS console page: paste a console URL (https://…console.aws.amazon.com/…), or type a path."
+  else if (path.length > MAX_LINK_PATH) problems.page = `Shorten the console page to ${MAX_LINK_PATH} characters.`
+  return problems
+}
+
 /** A link as stored: trimmed, a console URL turned into path and region (a region chosen by hand wins); undefined when unusable. */
 export function normalizeLink(raw: { label?: unknown; service?: unknown; region?: unknown; roleName?: unknown }): AccountLink | undefined {
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
   const label = text(raw.label)
   let service = text(raw.service)
   let region = text(raw.region) || undefined
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(service)) {
+  if (WEB_ADDRESS.test(service)) {
     const parsed = parseConsoleUrl(service)
     if (!parsed) return undefined
     service = parsed.service

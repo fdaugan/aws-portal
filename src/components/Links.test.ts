@@ -33,10 +33,11 @@ describe('links', () => {
     document.body.innerHTML = ''
   })
 
-  function editDialog() {
+  function editDialog(prefs: Parameters<ReturnType<typeof twoSessions>['settings']['updateAccount']>[2] = {}) {
     const pinia = createPinia()
     setActivePinia(pinia)
     const { settings } = twoSessions()
+    if (Object.keys(prefs).length) settings.updateAccount(ACME_ID, '111111111111', prefs)
     const [view] = buildAccountViews(ACME_ACCOUNTS, settings.session(ACME_ID), { id: ACME_ID, name: 'acme' })
     const dialog = mount(AccountEditDialog, { target: { sessionId: ACME_ID, view } }, pinia)
     return { settings, dialog }
@@ -93,7 +94,72 @@ describe('links', () => {
     button('Save').click()
     await settle()
     expect(settings.accountPrefs(ACME_ID, '111111111111').links).toBeUndefined()
-    expect(document.body.textContent).toContain('needs a label and a console page')
+    expect(alerts()).toEqual(["This web address isn't an AWS console page: paste a console URL (https://…console.aws.amazon.com/…), or type a path."])
+    dialog.unmount()
+  })
+
+  // Vuetify's fields each have an empty message area with this role: only the ones with text count.
+  const alerts = () => [...document.querySelectorAll('[role="alert"]')].map((a) => a.textContent?.trim()).filter(Boolean)
+  const hasError = (selector: string) => !!document.querySelector(selector)?.closest('.v-input--error')
+
+  it('say what a link misses, then follow as it is filled, without saving again', async () => {
+    const { settings, dialog } = editDialog()
+    await settle()
+    button('Add link').click()
+    await settle()
+    await type('input[aria-label="Link page"]', 'vpc')
+    button('Save').click()
+    await settle()
+    expect(alerts()).toEqual(['Add a label: the name shown under the account.'])
+    expect(hasError('input[aria-label="Link label"]')).toBe(true)
+    expect(hasError('input[aria-label="Link page"]')).toBe(false)
+    await type('input[aria-label="Link label"]', 'VPC')
+    expect(alerts()).toEqual([])
+    expect(hasError('input[aria-label="Link label"]')).toBe(false)
+    button('Save').click()
+    await settle()
+    expect(settings.accountPrefs(ACME_ID, '111111111111').links).toEqual([{ label: 'VPC', service: 'vpc' }])
+    dialog.unmount()
+  })
+
+  it('check a new link once it is left, before any Save', async () => {
+    const { dialog } = editDialog()
+    await settle()
+    button('Add link').click()
+    await settle()
+    await type('input[aria-label="Link label"]', 'Docs')
+    expect(alerts()).toEqual([])
+    await type('input[aria-label="Link page"]', 'https://docs.aws.amazon.com/')
+    document.querySelector('.account-edit__link')!.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }))
+    await settle()
+    expect(alerts()).toEqual(["This web address isn't an AWS console page: paste a console URL (https://…console.aws.amazon.com/…), or type a path."])
+    dialog.unmount()
+  })
+
+  it('check a saved link as soon as it changes', async () => {
+    const { dialog } = editDialog({ links: [{ label: 'VPC', service: 'vpc' }] })
+    await settle()
+    expect(alerts()).toEqual([])
+    await type('input[aria-label="Link label"]', '')
+    expect(alerts()).toEqual(['Add a label: the name shown under the account.'])
+    dialog.unmount()
+  })
+
+  it('flag a tag too long as soon as it is added, and wait for it before saving', async () => {
+    const { settings, dialog } = editDialog()
+    await settle()
+    const input = document.querySelector<HTMLInputElement>('input[aria-label="Tags"]')!
+    input.focus()
+    input.value = 'x'.repeat(41)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await settle()
+    expect(document.body.textContent).toContain(`“${'x'.repeat(41)}” is longer than 40 characters: shorten it or remove it.`)
+    button('Save').click()
+    await settle()
+    expect(settings.accountPrefs(ACME_ID, '111111111111').tags).toBeUndefined()
+    expect(document.querySelector('input[aria-label="Tags"]')).not.toBeNull()
     dialog.unmount()
   })
 
