@@ -16,7 +16,7 @@ Nothing to host, nothing else to install.
 ![Python 3.10+, bundled with the CLI](https://img.shields.io/badge/python-3.10%2B%2C%20bundled%20with%20the%20CLI-3776ab?logo=python&logoColor=white)
 ![Runs on macOS, Linux and Windows](https://img.shields.io/badge/runs%20on-macOS%20%7C%20Linux%20%7C%20Windows-555)
 
-[**Watch the tour**](https://fdaugan.github.io/aws-portal/#tour) · [Features](#features) · [Install](#install) · [Guide](#guide) · [Security](#security) · [Development](#development)
+[**Watch the tour**](https://fdaugan.github.io/aws-portal/#tour) · [Install](#install) · [Features](#features) · [Guide](#guide) · [Security](#security) · [Development](#development)
 
 </div>
 <br>
@@ -25,72 +25,6 @@ Nothing to host, nothing else to install.
   <source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/dark.webp">
   <img src="site/assets/shots/accounts.webp" alt="AWS Sessions in the look of the AWS console: favorites, recently opened accounts, and the organization's OU tree and tags in the side panel">
 </picture>
-
-## Features
-
-Everything the IAM Identity Center portal does, and what it doesn't: your favorites, your tags, your links, the
-keyboard, and every organization you sign in to.
-
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="site/assets/shots/roles.webp" alt="An account opened to its roles, each with Access keys and CLI profile links">
-<h3>Every account, every role</h3>
-Your accounts and roles, placed in the organization's OU tree. Click a role: the console opens signed in, in a
-new tab. Or copy access keys for the terminal.
-</td>
-<td width="50%" valign="top">
-<img src="site/assets/shots/launcher.webp" alt="The launcher, filtered on 'pay', with two accounts and their roles">
-<h3>A launcher for the keyboard</h3>
-<kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>, a few letters of a name, an ID or an OU, then <kbd>Enter</kbd>:
-the role you used last opens. <kbd>→</kbd> lists the others.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="site/assets/shots/all-sessions.webp" alt="All sessions: the accounts of two organizations, one of them asking for a sign-in">
-<h3>Every session in one list</h3>
-Several organizations? <b>All sessions</b> lists their accounts side by side. A session that needs a sign-in
-says so, with its own button.
-</td>
-<td width="50%" valign="top">
-<img src="site/assets/shots/tags.webp" alt="The account list filtered on the tag prod">
-<h3>Favorites, tags, colors, links</h3>
-Star what you use, tag accounts and filter on a tag, give them a color and an icon, and keep links to the
-console pages you open most.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="site/assets/shots/profiles.webp" alt="CLI profile sections for the favorites, ready to copy">
-<h3>CLI profiles, ready to paste</h3>
-<code>[profile …]</code> sections for one role or all your favorites, through your SSO session. Profiles you
-already have are named, never repeated. Your config is never written.
-</td>
-<td width="50%" valign="top">
-<img src="site/assets/shots/dark.webp" alt="The accounts of every session, in dark mode">
-<h3>Light or dark, like the console</h3>
-The look of the AWS console, in both themes. Your settings stay in your browser, with export and import to
-move them.
-</td>
-</tr>
-</table>
-
-**And also:**
-
-- The last permission set used in each account, so a click on the account opens it, and a default permission set
-  for one-click console access.
-- The OU path of each account, read from AWS Organizations or typed by hand, with an OU tree and search to filter
-  the list.
-- Sorting by name, account ID or usage.
-- A display name, a color and an icon for each account, and a default region and service on top of a global
-  default.
-- Temporary access keys, as environment variables or in the credentials-file format.
-- The official AWS icons, downloaded from AWS with one click (Settings → Service icons): on each link's service and
-  in the service lists, and to pick as an account's icon.
-- The AWS console's current, compact style: a light top bar, a toolbar with the side-panel button and the
-  breadcrumbs, and the console's type, icons, buttons, fields, dialogs and messages (AWS's open-source Cloudscape
-  design system).
 
 ## Install
 
@@ -221,6 +155,72 @@ valid across restarts. To use the app from another browser, open the link printe
 | `aws portal --fake` | Built-in fake sessions and accounts. The server makes no AWS call; opening a console only lands on the AWS sign-in page. |
 | `aws portal help` | All the options. |
 | `AWS_SESSIONS_PORT=<port> aws portal` | Another port. Your settings belong to the port: see [Where your data lives](#where-your-data-lives). |
+
+## Features
+
+Everything the IAM Identity Center portal does, and what it doesn't: your favorites, your tags, your links, the
+keyboard, and every organization you sign in to.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="site/assets/shots/roles.webp" alt="An account opened to its roles, each with Access keys and CLI profile links">
+<h3>Every account, every role</h3>
+Your accounts and roles, placed in the organization's OU tree. Click a role: the console opens signed in, in a
+new tab. Or copy access keys for the terminal.
+</td>
+<td width="50%" valign="top">
+<img src="site/assets/shots/launcher.webp" alt="The launcher, filtered on 'pay', with two accounts and their roles">
+<h3>A launcher for the keyboard</h3>
+<kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>, a few letters of a name, an ID or an OU, then <kbd>Enter</kbd>:
+the role you used last opens. <kbd>→</kbd> lists the others.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="site/assets/shots/all-sessions.webp" alt="All sessions: the accounts of two organizations, one of them asking for a sign-in">
+<h3>Every session in one list</h3>
+Several organizations? <b>All sessions</b> lists their accounts side by side. A session that needs a sign-in
+says so, with its own button.
+</td>
+<td width="50%" valign="top">
+<img src="site/assets/shots/tags.webp" alt="The account list filtered on the tag prod">
+<h3>Favorites, tags, colors, links</h3>
+Star what you use, tag accounts and filter on a tag, give them a color and an icon, and keep links to the
+console pages you open most.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="site/assets/shots/profiles.webp" alt="CLI profile sections for the favorites, ready to copy">
+<h3>CLI profiles, ready to paste</h3>
+<code>[profile …]</code> sections for one role or all your favorites, through your SSO session. Profiles you
+already have are named, never repeated. Your config is never written.
+</td>
+<td width="50%" valign="top">
+<img src="site/assets/shots/dark.webp" alt="The accounts of every session, in dark mode">
+<h3>Light or dark, like the console</h3>
+The look of the AWS console, in both themes. Your settings stay in your browser, with export and import to
+move them.
+</td>
+</tr>
+</table>
+
+**And also:**
+
+- The last permission set used in each account, so a click on the account opens it, and a default permission set
+  for one-click console access.
+- The OU path of each account, read from AWS Organizations or typed by hand, with an OU tree and search to filter
+  the list.
+- Sorting by name, account ID or usage.
+- A display name, a color and an icon for each account, and a default region and service on top of a global
+  default.
+- Temporary access keys, as environment variables or in the credentials-file format.
+- The official AWS icons, downloaded from AWS with one click (Settings → Service icons): on each link's service and
+  in the service lists, and to pick as an account's icon.
+- The AWS console's current, compact style: a light top bar, a toolbar with the side-panel button and the
+  breadcrumbs, and the console's type, icons, buttons, fields, dialogs and messages (AWS's open-source Cloudscape
+  design system).
 
 ## Guide
 
